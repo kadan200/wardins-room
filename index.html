@@ -108,21 +108,21 @@ uniform sampler2D A; uniform float CB,TD,MO,DP,SH;uniform sampler2D A2;
 const vec2 Z=vec2(2304,1728);
 // なめらかに拡大する（Catmull-Rom）
 vec3 ta(vec2 p){
-  if(V.z*DP<1.)return texture2D(A,p/Z,-.4).rgb;   // 引きの画では縮小用の絵を使う
+  if(V.z*DP<1.)return TX(A,p/Z,max(0.,-log2(V.z*DP)-.4)).rgb;   // 引きの画では縮小用の絵を使う
   vec2 s=p-.5,f=fract(s),b=floor(s)+.5;
   vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
   vec2 w=w1+w2,o=w2/w,t0=(b-1.)/Z,t3=(b+2.)/Z,t=(b+o)/Z;
-  vec4 r=vec4(texture2D(A,vec2(t.x,t0.y),-6.).rgb,1.)*w.x*w0.y+vec4(texture2D(A,vec2(t0.x,t.y),-6.).rgb,1.)*w0.x*w.y
-   +vec4(texture2D(A,t,-6.).rgb,1.)*w.x*w.y+vec4(texture2D(A,vec2(t3.x,t.y),-6.).rgb,1.)*w3.x*w.y+vec4(texture2D(A,vec2(t.x,t3.y),-6.).rgb,1.)*w.x*w3.y;
+  vec4 r=vec4(TX(A,vec2(t.x,t0.y),0.).rgb,1.)*w.x*w0.y+vec4(TX(A,vec2(t0.x,t.y),0.).rgb,1.)*w0.x*w.y
+   +vec4(TX(A,t,0.).rgb,1.)*w.x*w.y+vec4(TX(A,vec2(t3.x,t.y),0.).rgb,1.)*w3.x*w.y+vec4(TX(A,vec2(t.x,t3.y),0.).rgb,1.)*w.x*w3.y;
   return clamp(r.rgb/r.a,0.,1.);
 }
 vec3 tb(vec2 p){
-  if(V.z*DP<1.)return texture2D(A2,p/Z,-.4).rgb;   // 引きの画では縮小用の絵を使う
+  if(V.z*DP<1.)return TX(A2,p/Z,max(0.,-log2(V.z*DP)-.4)).rgb;   // 引きの画では縮小用の絵を使う
   vec2 s=p-.5,f=fract(s),b=floor(s)+.5;
   vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
   vec2 w=w1+w2,o=w2/w,t0=(b-1.)/Z,t3=(b+2.)/Z,t=(b+o)/Z;
-  vec4 r=vec4(texture2D(A2,vec2(t.x,t0.y),-6.).rgb,1.)*w.x*w0.y+vec4(texture2D(A2,vec2(t0.x,t.y),-6.).rgb,1.)*w0.x*w.y
-   +vec4(texture2D(A2,t,-6.).rgb,1.)*w.x*w.y+vec4(texture2D(A2,vec2(t3.x,t.y),-6.).rgb,1.)*w3.x*w.y+vec4(texture2D(A2,vec2(t.x,t3.y),-6.).rgb,1.)*w.x*w3.y;
+  vec4 r=vec4(TX(A2,vec2(t.x,t0.y),0.).rgb,1.)*w.x*w0.y+vec4(TX(A2,vec2(t0.x,t.y),0.).rgb,1.)*w0.x*w.y
+   +vec4(TX(A2,t,0.).rgb,1.)*w.x*w.y+vec4(TX(A2,vec2(t3.x,t.y),0.).rgb,1.)*w3.x*w.y+vec4(TX(A2,vec2(t.x,t3.y),0.).rgb,1.)*w.x*w3.y;
   return clamp(r.rgb/r.a,0.,1.);
 }
 vec3 tx(vec2 p){if(NT<.002)return ta(p);if(NT>.998)return tb(p);return mix(ta(p),tb(p),NT);}
@@ -152,7 +152,7 @@ void main(){
   if(p.x>1190.&&p.x<1276.&&p.y>676.&&p.y<856.){
     float sh=sin(T*2.6)*.042*(p.y-645.);
     vec2 a=vec2(p.x-sh,p.y)-vec2(1233.5,811.),b=p-vec2(1233.5,811.);
-    float ba=max(smoothstep(22.,20.,length(a)),smoothstep(5.,3.5,abs(a.x-1.))*smoothstep(844.,838.,p.y)*step(0.,a.y)),bb=max(smoothstep(23.,21.,length(b)),smoothstep(6.,4.5,abs(b.x-1.))*smoothstep(845.,839.,p.y)*step(0.,b.y));
+    float ba=max(smoothstep(22.,20.,length(a)),smoothstep(5.,3.5,abs(a.x-1.))*smoothstep(844.,838.,p.y)*step(0.,a.y)),bb=max(smoothstep(27.,23.5,length(b)),smoothstep(9.,5.,abs(b.x-1.))*smoothstep(847.,841.,p.y)*step(0.,b.y));
     if(p.y>778.){wF=1.;wA=ba;wB=bb;p.x-=sh;}
     else p.x-=sh*smoothstep(10.,6.,abs(p.x-1233.))*smoothstep(676.,700.,p.y);
   }
@@ -164,7 +164,7 @@ void main(){
   vec2 td=p-vec2(582,976);float tm=smoothstep(66.,50.,length(p-vec2(578,944)))*smoothstep(982.,958.,p.y);
   if(tm>0.){float an=TD*tm;p=vec2(582,976)+mat2(cos(an),-sin(an),sin(an),cos(an))*td;}
   vec3 c=tx(p);
-  if(wF>0.)c=mix(mix(tx(o),vec3(.06,.04,.04),wB),c,wA);
+  if(wF>0.)c=mix(mix(tx(o),vec3(.059,.024,.027)*(.7+.6*ns(o*.5)),wB),c,wA);
   if(fz>0.){vec3 c0=tx(o);c=mix(c0,c,clamp(max(flame(c),flame(c0)),0.,1.));}
   // 窓の外：昼は霧、夜は星と月
   if(p.x>770.&&p.x<1000.&&p.y>275.&&p.y<690.){
@@ -308,7 +308,9 @@ void main(){vec2 p=pos();
     float g=exp(-dot(p-e,p-e)/1.6)*(1.-k)*smoothstep(0.,.1,k)*step(p.x,1838.);c.rgb+=vec3(1.,.55,.18)*g;}
   gl_FragColor=c;}`;
 
-function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,(t===gl.VERTEX_SHADER?'precision highp float;':'')+s);gl.compileShader(o);
+// WebGL2では縮小段階を指定できる書き方で組む
+const progT=(v,f)=>gl2?prog('#version 300 es\n#define attribute in\n#define varying out\n'+v,'#version 300 es\n#define varying in\n#define TX textureLod\nprecision highp float;out vec4 FC;\n#define gl_FragColor FC\n'+f):prog(v,'#define TX(s,p,l) texture2D(s,p)\n'+f);
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,t===gl.VERTEX_SHADER&&s[0]!=='#'?'precision highp float;'+s:s);gl.compileShader(o);
   if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}return{p,u}}
@@ -577,7 +579,7 @@ function paint(at,s){
 }
 if(!gl)$('wait').textContent='This device can’t play the room.';
 else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','desk_b.webp','bed.webp','bits.webp','croquet_t.webp','croquet_k.webp','croquet_b.webp','croquet_w.webp','desk_k.webp','desk_f.webp','desk_g.webp','read_f.webp','read_r.webp','read_s.webp'].map((f,i)=>load(f,i<15?i:i+1))).then(()=>{
-  P={room:prog(VS,ROOM),body:prog(BVS,BODY),desk:prog(DKV,FIG),head:prog(HDV,FIG),spr:prog(SVS,SPR),air:prog(VS,AIR),bed:prog(BEDV,FIG),cw:prog(CWV,FIG),cb:prog(CBV,FIG),ball:prog(BVX,BALL),sha:prog(BVX,SHA),over:prog(VS,OVER),rh:prog(RHV,FIG),rs:prog(RSV,FIG),pg:prog(PGV,PGF)};
+  P={room:progT(VS,ROOM),body:prog(BVS,BODY),desk:prog(DKV,FIG),head:prog(HDV,FIG),spr:prog(SVS,SPR),air:prog(VS,AIR),bed:prog(BEDV,FIG),cw:prog(CWV,FIG),cb:prog(CBV,FIG),ball:prog(BVX,BALL),sha:prog(BVX,SHA),over:prog(VS,OVER),rh:prog(RHV,FIG),rs:prog(RSV,FIG),pg:prog(PGV,PGF)};
   SNAP=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,SNAP);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.enableVertexAttribArray(0);
   const hr=new Date().getHours();L.isNight=hr>=18||hr<6;if(hr>=23||hr<6){L.at='bed';L.dark=true}   // 開いた人の時計に合わせて始まる
   const hot=window.claude?.hot;hot?.snapshot(()=>({dark:L.dark,at:L.at,isNight:L.isNight}));
