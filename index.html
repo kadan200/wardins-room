@@ -12,42 +12,50 @@
 <meta property="og:image" content="https://kadan200.github.io/wardins-room/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" href="fonts/cormorant-garamond-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'Cormorant Garamond';font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-600.woff2) format('woff2')}
-:root{color-scheme:light;--bg:#d8d2da;--ink:#33201a;--btn:#3a241b;--on:#fcebd1}
-:root.night,:root.dim{color-scheme:dark;--bg:#1b2a4a;--ink:#fff3df;--btn:#fbe6c4;--on:#3a2a3c}
+:root{color-scheme:light;--bg:#d8d2da;--ink:#33201a;--on:#3a241b;--mark:#9a4a2c;--paper:#f7eeda;--pa:.93;--label:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M6.5 0.5H41.5A6 6 0 0 0 47.5 6.5V41.5A6 6 0 0 0 41.5 47.5H6.5A6 6 0 0 0 0.5 41.5V6.5A6 6 0 0 0 6.5 0.5Z' fill='%23f7eeda' fill-opacity='.93' stroke='%234a3024'/%3E%3Cpath d='M9.5 3.5H38.5A6 6 0 0 0 44.5 9.5V38.5A6 6 0 0 0 38.5 44.5H9.5A6 6 0 0 0 3.5 38.5V9.5A6 6 0 0 0 9.5 3.5Z' fill='none' stroke='%234a3024' stroke-opacity='.45' stroke-width='.7'/%3E%3C/svg%3E")}
+:root.night,:root.dim{color-scheme:dark;--bg:#1b2a4a;--ink:#fff3df;--on:#fbecd0;--mark:#e8b661;--paper:#16223f;--pa:.84;--label:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M6.5 0.5H41.5A6 6 0 0 0 47.5 6.5V41.5A6 6 0 0 0 41.5 47.5H6.5A6 6 0 0 0 0.5 41.5V6.5A6 6 0 0 0 6.5 0.5Z' fill='%2316223f' fill-opacity='.84' stroke='%23f1dfbd'/%3E%3Cpath d='M9.5 3.5H38.5A6 6 0 0 0 44.5 9.5V38.5A6 6 0 0 0 38.5 44.5H9.5A6 6 0 0 0 3.5 38.5V9.5A6 6 0 0 0 9.5 3.5Z' fill='none' stroke='%23f1dfbd' stroke-opacity='.45' stroke-width='.7'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:600 19px/1.4 "Cormorant Garamond","EB Garamond",Garamond,Georgia,serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 19px/1.4 "Title Roman","EB Garamond",Garamond,Georgia,serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
 h1{position:fixed;left:16px;top:13px;margin:0;font:400 clamp(24px,6.8vw,38px)/1.08 "Title Roman","EB Garamond",Garamond,Georgia,serif;font-feature-settings:"dlig","hlig";pointer-events:none;transition:color .6s;text-shadow:0 0 6px #efeaf0,0 0 14px #efeaf0,0 0 26px #efeaf0}
 h1 small{display:block;margin-top:5px;font:400 clamp(14px,3.9vw,18px)/1.2 "Title Roman","EB Garamond",Garamond,Georgia,serif;font-feature-settings:"dlig"}
-@font-face{font-family:'Title Roman';font-weight:400;font-display:swap;src:url(fonts/eb-garamond-400-title.woff2) format('woff2')}
+@font-face{font-family:'Title Roman';font-weight:400;font-display:swap;src:url(fonts/eb-garamond-400.woff2) format('woff2')}
 .night h1,.dim h1{text-shadow:0 1px 3px #0d1730,0 0 14px #0d1730,0 0 26px #0d1730}
 .dim:not(.night){--bg:#6e6278}
 .near h1{color:#fff3df;text-shadow:0 1px 3px #1c0f0a,0 0 14px #1c0f0a,0 0 26px #1c0f0a}
 #wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
 footer{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;display:grid;justify-items:end;gap:8px;pointer-events:none}
-nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-#sky{position:relative;width:72px;height:44px;min-height:0;padding:0;background:none;overflow:visible}
-#sky:active{transform:none}
-#sky i{position:absolute;transition:all .7s cubic-bezier(.5,0,.2,1)}
-#sky .track{inset:4px 0;border-radius:18px;border:2px solid #3a241b;background:#cbbfe0}
-#sky .orb{left:8px;top:11px;width:22px;height:22px;border-radius:50%;background:#e0a63a;box-shadow:0 0 0 3px #e0a63a55,inset 0 0 0 0 #fbe6c4}
-#sky .star{width:3px;height:3px;border-radius:50%;background:#fbe6c4;opacity:0}
-#sky .star:nth-of-type(3){left:17px;top:15px}#sky .star:nth-of-type(4){left:28px;top:25px}#sky .star:nth-of-type(5){left:14px;top:28px;width:2px;height:2px}
-#sky[aria-checked=true] .track{border-color:#fbe6c4;background:#24365c}
-#sky[aria-checked=true] .orb{left:41px;background:#fbe6c400;box-shadow:0 0 0 0 #e0a63a00,inset -7px -3px 0 0 #fbe6c4;transform:rotate(-14deg)}
-#sky[aria-checked=true] .star{opacity:1}
-@media(prefers-reduced-motion:reduce){#sky i{transition:none}}
-button{pointer-events:auto;min-height:46px;padding:8px 2px;border:0;border-radius:4px;background:var(--btn);color:var(--on);font:inherit;font-size:clamp(16px,4.5vw,20px);line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+nav{position:relative;width:100%;display:flex;padding:0 8px}
+nav button{flex:1 1 auto}
+nav::before,#view::before{content:"";position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--label) 14 fill / 14px stretch}
+nav,#view{isolation:isolate}
+#sky{position:relative;width:74px;height:44px;min-height:0;padding:0;overflow:visible}
+#sky svg{display:block;width:74px;height:44px;overflow:visible;fill:none;stroke:var(--on);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#sky .track{fill:var(--paper);fill-opacity:var(--pa)}
+#sky .rule{stroke-width:.7;stroke-opacity:.45}
+#sky g{transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .6s}
+#sky .sun,#sky .moon{transform-origin:0 0}
+#sky .disc{fill:#dca544}
+#sky .moon path:first-child{fill:#f3dfae}
+#sky .sun{transform:translate(22px,22px)}
+#sky .moon{transform:translate(22px,22px) rotate(-50deg);opacity:0}
+#sky .stars{opacity:0;fill:var(--on);stroke:none}
+#sky[aria-checked=true] .sun{transform:translate(52px,22px) rotate(90deg);opacity:0}
+#sky[aria-checked=true] .moon{transform:translate(52px,22px);opacity:1}
+#sky[aria-checked=true] .stars{opacity:1}
+@media(prefers-reduced-motion:reduce){#sky g{transition:none}}
+button{position:relative;pointer-events:auto;min-height:54px;padding:0 2px 9px;border:0;background:none;color:var(--on);font:inherit;font-size:clamp(17px,4.6vw,20px);line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav button::after{content:"\2766" / "";position:absolute;left:0;right:0;bottom:6px;font-size:12px;line-height:1;color:var(--mark);opacity:0;transform:translateY(-3px);transition:opacity .5s,transform .5s}
+nav [aria-pressed=true]::after{opacity:1;transform:none}
+@media(hover:hover){nav button:hover,#view:hover{color:var(--mark)}}
 #top{position:fixed;right:12px;top:10px;display:flex;gap:6px}
 #top [hidden]{display:none}
-@media(max-width:700px){#top{top:calc(34px + 2.2 * clamp(24px,6.8vw,38px))}}
-#top button{padding:0 14px 1px;min-height:44px;font-size:18px}
-nav [aria-pressed=true]{background:#c9973f;color:#2a1710}
+@media(max-width:700px){#top{top:calc(44px + 2.2 * clamp(24px,6.8vw,38px))}}
+#top button{padding:0 18px 2px;min-height:46px;font-size:18px}
 button:active{transform:translateY(1px)}
 button:focus-visible{outline:3px solid #c98f2e;outline-offset:2px}
 button:disabled{opacity:.55;cursor:default}
@@ -59,7 +67,7 @@ button:disabled{opacity:.55;cursor:default}
 <p id="wait">Lighting the lamps</p>
 <div id="top"><button id="view" hidden>Whole room</button></div>
 <footer>
-<button id="sky" role="switch" aria-checked="false" aria-label="Night"><i class="track"></i><i class="orb"></i><i class="star"></i><i class="star"></i><i class="star"></i></button>
+<button id="sky" role="switch" aria-checked="false" aria-label="Night"><svg viewBox="0 0 74 44" aria-hidden="true"><rect class="track" x=".5" y="4.5" width="73" height="35" rx="17.5"/><rect class="rule" x="3.5" y="7.5" width="67" height="29" rx="14.5"/><g class="stars"><path d="M19 13.6Q19 17 22.4 17Q19 17 19 20.4Q19 17 15.6 17Q19 17 19 13.6Z"/><path d="M30 23.4Q30 26 32.6 26Q30 26 30 28.6Q30 26 27.4 26Q30 26 30 23.4Z"/><path d="M17 27.2Q17 29 18.8 29Q17 29 17 30.8Q17 29 15.2 29Q17 29 17 27.2Z"/></g><g class="sun"><circle class="disc" r="6.5"/><path d="M0 -9.5V-13" transform="rotate(0)"/><path d="M0 -9.5V-11.6" transform="rotate(30)"/><path d="M0 -9.5V-13" transform="rotate(60)"/><path d="M0 -9.5V-11.6" transform="rotate(90)"/><path d="M0 -9.5V-13" transform="rotate(120)"/><path d="M0 -9.5V-11.6" transform="rotate(150)"/><path d="M0 -9.5V-13" transform="rotate(180)"/><path d="M0 -9.5V-11.6" transform="rotate(210)"/><path d="M0 -9.5V-13" transform="rotate(240)"/><path d="M0 -9.5V-11.6" transform="rotate(270)"/><path d="M0 -9.5V-13" transform="rotate(300)"/><path d="M0 -9.5V-11.6" transform="rotate(330)"/></g><g class="moon"><path d="M2 -9.8A10 10 0 1 0 9.5 3.2A7.7 7.7 0 0 1 2 -9.8Z"/></g></svg></button>
 <nav aria-label="How Wardin spends his time">
 <button data-to="tea">Tea</button>
 <button data-to="desk">Writing</button>
