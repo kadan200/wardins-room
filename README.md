@@ -1,0 +1,23 @@
+# Wardin's Room
+
+ダスクミア（DUSKMERE）にある、ワーディンの丸い部屋。イラストの質感を残したまま動かす、2Dのシネマグラフです。
+
+## 構成
+- `index.html` — サイト本体（単一HTML・外部ビルド不要）
+- `images/` — 部屋（昼・夜）、場面ごとの切り抜き、共有用画像（`og.jpg`）
+- `fonts/` — Cormorant Garamond（SIL Open Font License、`OFL.txt` に全文）
+
+## 場面
+Tea / Writing / Croquet / Up late / Sleep。右下のトグルで昼夜が切り替わります。
+開いた時刻が18時〜6時なら夜、23時〜6時なら眠っているところから始まります。
+
+## 手元で見る
+画像を読み込むため、`index.html` を直接開くと動きません。このフォルダで次を実行し、`http://localhost:8000` を開きます。
+
+    python3 -m http.server 8000
+
+## GitHub Pagesでの公開
+**Settings → Pages → Build and deployment** で、Sourceを `Deploy from a branch`、Branchを `main` / `/ (root)` にします。
+
+## 権利
+イラストとキャラクター（ワーディン、靴下ブラウニー）は mosslet / かだん の作品です。
