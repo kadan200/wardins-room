@@ -43,6 +43,15 @@ nav{position:relative;width:100%;display:flex;padding:0 8px}
 nav button{flex:1 1 auto}
 nav::before,#view::before{content:"";position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--label) 14 fill / 14px stretch}
 nav,#view{isolation:isolate}
+#set{display:flex;gap:8px}
+#tune{width:44px;height:44px;min-height:0;padding:0}
+#tune svg{display:block;width:44px;height:44px;fill:none;stroke:var(--on);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#tune .track{fill:var(--paper);fill-opacity:var(--pa)}
+#tune .rule{stroke-width:.7;stroke-opacity:.45}
+#tune .note{stroke:currentColor;transition:color .5s}#tune .note ellipse{fill:currentColor}
+#tune .off{transition:opacity .4s}
+#tune[aria-pressed=true]{color:var(--mark)}
+#tune[aria-pressed=true] .off{opacity:0}
 #sky{position:relative;width:74px;height:44px;min-height:0;padding:0;overflow:visible}
 #sky svg{display:block;width:74px;height:44px;overflow:visible;fill:none;stroke:var(--on);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 #sky .track{fill:var(--paper);fill-opacity:var(--pa)}
@@ -85,7 +94,10 @@ button:disabled{opacity:.55;cursor:default}
 <p id="wait">Lighting the lamps</p>
 <div id="top"><button id="view" hidden>Whole room</button></div>
 <footer>
+<div id="set">
+<button id="tune" aria-pressed="false" aria-label="Music"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="17.5"/><circle class="rule" cx="22" cy="22" r="14.5"/><g class="note"><ellipse cx="19" cy="27" rx="3.3" ry="2.4" transform="rotate(-20 19 27)"/><path d="M22.1 26V14.5C22.6 17.4 27.6 17.6 26.2 22.4"/></g><path class="off" d="M14 14L30 30"/></svg></button>
 <button id="sky" role="switch" aria-checked="false" aria-label="Night"><svg viewBox="0 0 74 44" aria-hidden="true"><rect class="track" x=".5" y="4.5" width="73" height="35" rx="17.5"/><rect class="rule" x="3.5" y="7.5" width="67" height="29" rx="14.5"/><g class="stars"><path d="M19 13.6Q19 17 22.4 17Q19 17 19 20.4Q19 17 15.6 17Q19 17 19 13.6Z"/><path d="M30 23.4Q30 26 32.6 26Q30 26 30 28.6Q30 26 27.4 26Q30 26 30 23.4Z"/><path d="M17 27.2Q17 29 18.8 29Q17 29 17 30.8Q17 29 15.2 29Q17 29 17 27.2Z"/></g><g class="sun"><circle class="disc" r="6.5"/><path d="M0 -9.5V-13" transform="rotate(0)"/><path d="M0 -9.5V-11.6" transform="rotate(30)"/><path d="M0 -9.5V-13" transform="rotate(60)"/><path d="M0 -9.5V-11.6" transform="rotate(90)"/><path d="M0 -9.5V-13" transform="rotate(120)"/><path d="M0 -9.5V-11.6" transform="rotate(150)"/><path d="M0 -9.5V-13" transform="rotate(180)"/><path d="M0 -9.5V-11.6" transform="rotate(210)"/><path d="M0 -9.5V-13" transform="rotate(240)"/><path d="M0 -9.5V-11.6" transform="rotate(270)"/><path d="M0 -9.5V-13" transform="rotate(300)"/><path d="M0 -9.5V-11.6" transform="rotate(330)"/></g><g class="moon"><path d="M2 -9.8A10 10 0 1 0 9.5 3.2A7.7 7.7 0 0 1 2 -9.8Z"/></g></svg></button>
+</div>
 <nav aria-label="How Wardin spends his time">
 <button data-to="tea">Tea</button>
 <button data-to="desk">Writing</button>
@@ -656,7 +668,17 @@ else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','
     L.nt=+L.isNight;L.night=+L.dark;L.sleep=+L.dark;labels();$('wait').remove();requestAnimationFrame(frame)};
   hot?.ready?hot.ready(start):start(hot?.data);
 }).catch(e=>{console.error(e);$('wait').textContent='The room didn’t load. Please open it again.'});
-document.addEventListener('visibilitychange',()=>{last=performance.now()/1000});
+/* ---------- 音楽：押した時に初めて読み込む ---------- */
+let song=null,want=false,fader=0;
+function fadeSong(to,then){clearInterval(fader);fader=setInterval(()=>{const v=song.volume+(to>song.volume?.05:-.05);if(Math.abs(to-v)<.051){song.volume=to;clearInterval(fader);then&&then()}else song.volume=v},50)}
+function startSong(){const s=song;s.play().then(()=>{if(want)fadeSong(1)}).catch(e=>{if(e.name!=='AbortError'){want=false;$('tune').setAttribute('aria-pressed',false)}})}
+$('tune').addEventListener('click',()=>{
+  want=!want;$('tune').setAttribute('aria-pressed',want);
+  if(!song){song=new Audio('audio/midnight-warren.m4a');song.loop=true;song.volume=0;
+    if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Midnight Warren',artist:'Kadan'})}
+  if(want)startSong();else fadeSong(0,()=>song.pause());
+});
+document.addEventListener('visibilitychange',()=>{if(song){if(document.hidden){clearInterval(fader);song.pause()}else if(want)startSong()}last=performance.now()/1000});
 }
 </script>
 </body>

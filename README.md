@@ -5,6 +5,7 @@
 ## 構成
 - `index.html` — サイト本体（単一HTML・外部ビルド不要）
 - `images/` — 部屋（`day` / `night`）、外の風景（`out_day` / `out_night`）、部屋の輪郭（`mask`）、場面ごとの切り抜き、共有用画像（`og.jpg`）
+- `audio/` — 音楽「Midnight Warren」（Kadan）。音符のボタンを押した時だけ読み込む
 - `fonts/` — EB Garamond（SIL Open Font License、`OFL.txt` に全文）
 
 ## 場面
