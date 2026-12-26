@@ -4,7 +4,7 @@
 
 ## 構成
 - `index.html` — サイト本体（単一HTML・外部ビルド不要）
-- `images/` — 部屋（昼・夜）、場面ごとの切り抜き、共有用画像（`og.jpg`）
+- `images/` — 部屋（`day` / `night`）、外の風景（`out_day` / `out_night`）、部屋の輪郭（`mask`）、場面ごとの切り抜き、共有用画像（`og.jpg`）
 - `fonts/` — Cormorant Garamond（SIL Open Font License、`OFL.txt` に全文）
 
 ## 場面

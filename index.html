@@ -15,14 +15,15 @@
 <link rel="preload" href="fonts/cormorant-garamond-600.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-600.woff2) format('woff2')}
-:root{color-scheme:light;--bg:#fcebd1;--ink:#3a241b;--btn:#3a241b;--on:#fcebd1}
-:root.night,:root.dim{color-scheme:dark;--bg:#2b3547;--ink:#fff3df;--btn:#fbe6c4;--on:#3a2a3c}
+:root{color-scheme:light;--bg:#d8d2da;--ink:#33201a;--btn:#3a241b;--on:#fcebd1}
+:root.night,:root.dim{color-scheme:dark;--bg:#1b2a4a;--ink:#fff3df;--btn:#fbe6c4;--on:#3a2a3c}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:600 19px/1.4 "Cormorant Garamond","EB Garamond",Garamond,Georgia,serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
-h1{position:fixed;left:16px;top:13px;margin:0;font-size:clamp(25px,7vw,34px);line-height:1.1;font-weight:600;letter-spacing:.01em;pointer-events:none;transition:color .6s}
+h1{position:fixed;left:16px;top:13px;margin:0;font-size:clamp(25px,7vw,34px);line-height:1.1;font-weight:600;letter-spacing:.01em;pointer-events:none;transition:color .6s;text-shadow:0 0 6px #efeaf0,0 0 14px #efeaf0,0 0 26px #efeaf0}
+.night h1,.dim h1{text-shadow:0 1px 3px #0d1730,0 0 14px #0d1730,0 0 26px #0d1730}
 .dim:not(.night){--bg:#6e6278}
 .near h1{color:#fff3df;text-shadow:0 1px 3px #1c0f0a,0 0 14px #1c0f0a,0 0 26px #1c0f0a}
 #wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -104,7 +105,7 @@ const VS=`attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0,1
 const PIX=`varying vec2 q;vec2 pos(){vec2 s=(q*.5+.5)*R;s.y=R.y-s.y;return (s-R*.5)/V.z+V.xy;}`;
 
 const ROOM=COMMON+PIX+`
-uniform sampler2D A; uniform float CB,TD,MO,DP,SH;uniform sampler2D A2;
+uniform sampler2D A; uniform float CB,TD,MO,DP,SH,SB,AY;uniform sampler2D A2,BD,BN,MK;
 const vec2 Z=vec2(2304,1728);
 // なめらかに拡大する（Catmull-Rom）
 vec3 ta(vec2 p){
@@ -137,8 +138,42 @@ void candle(inout vec2 p,vec2 b,float h,float s){
   p.x-=(sin(T*5.1+s)+.6*sin(T*8.7+s*2.))*1.1*up*up*m; p.y+=(.5+.5*sin(T*6.3+s*3.))*1.6*up*m;
 }
 float flame(vec3 c){return smoothstep(-.02,.1,c.g-c.r*.84)*smoothstep(.5,.68,c.g);}
+// ---- 部屋の外：霧の丘。風景は部屋の地面に固定する
+const vec2 GR=vec2(1152.,1250.);
+float sq(vec2 p,vec2 c,vec2 r,float k){return exp(-max(0.,length((p-c)/r)-1.)*k);}
+vec3 outside(vec2 o){
+  vec2 q=(o-GR)/SB+vec2(.5,AY);float l=max(0.,log2(2048./(SB*V.z*DP))-.3);
+  vec3 d=NT<.998?TX(BD,q,l).rgb:vec3(0),n=NT>.002?TX(BN,q,l).rgb:vec3(0);
+  float win=0.;
+  if(NT>.002){
+    float lu=dot(n,vec3(.33)),md=length(q-vec2(.628,.112)),sky=smoothstep(.30,.20,q.y);
+    vec2 ce=floor(q*46.);
+    vec3 bl=TX(BN,q,l+4.5).rgb;float mid=smoothstep(.24,.30,q.x)*smoothstep(.76,.70,q.x);
+    float st=smoothstep(.03,.12,lu-dot(bl,vec3(.33)))*smoothstep(.0,.02,mix(.115,.17,mid)-q.y)*smoothstep(.055,.075,md);
+    n=mix(n,bl,st*(.34+.34*sin(T*(1.1+2.2*h2(ce))+40.*h2(ce+5.))));
+    n+=vec3(.13,.17,.22)*exp(-md*md/.0040)*(.55+.45*sin(T*.6));
+    vec2 sd=normalize(vec2(-.90,.43)),k=q-(vec2(.60,.035)+sd*SH*.42);float al=dot(k,-sd),ac=dot(k,vec2(-sd.y,sd.x));
+    if(SH>0.)n+=vec3(.9,.95,1.)*exp(-ac*ac/7e-7)*smoothstep(0.,.0015,al)*exp(-max(al,0.)/.03)*sky*sin(SH*3.14);
+    win=smoothstep(.22,.42,n.r-n.b)*smoothstep(.55,.75,n.r)*step(q.y,.32);
+    n*=1.+win*.10*sin(T*1.7+30.*h2(floor(q*22.)));
+  }
+  vec3 c=mix(d,n,NT);
+  // 流れる霧
+  float gy=smoothstep(.27,.36,q.y)*smoothstep(.93,.70,q.y);
+  float f=fbm(vec2(q.x*4.2-T*.030,q.y*11.+T*.006))*.62+fbm(vec2(q.x*7.5+T*.022,q.y*17.))*.38;
+  f=smoothstep(.50,.80,f)*gy*(1.-win);
+  c=mix(c,mix(vec3(.90,.895,.92),vec3(.44,.56,.66),NT),f*mix(.42,.34,NT));
+  // 部屋の影と、こぼれる灯り
+  float s=clamp(.55*sq(o,vec2(1160,1258),vec2(930,398),20.)+.36*sq(o,vec2(1185,1290),vec2(950,430),5.),0.,.82);
+  c=c*(1.-s)+(c*.34+vec3(.058,.066,.055)*mix(1.,.35,NT))*s;
+  c+=c*vec3(1.15,.62,.18)*NT*(.75+.25*FL)*(1.-.45*N)*(.55*pool(o,vec2(1190,1720),vec2(620,150))+.35*pool(o,vec2(2040,1330),vec2(210,260)));
+  // 灯りを落とすと外も暮れる。家の窓だけ残る
+  return c*mix(vec3(1),mix(vec3(.50,.56,.74),vec3(1.05),win),N);
+}
 void main(){
   vec2 p=pos(),o=p;float fz=0.;
+  float mk=TX(MK,o/Z,max(0.,-log2(V.z*DP)-.3)).r*step(0.,min(min(o.x,o.y),min(Z.x-o.x,Z.y-o.y)));
+  if(mk<.004){gl_FragColor=vec4(outside(o),1.);return;}
   // 炎（奥のレンガは動かさない）
   if(p.x>1772.&&p.x<1839.&&p.y>925.&&p.y<1074.){
     float h=clamp((1066.-p.y)/85.,0.,1.3);
@@ -183,11 +218,11 @@ void main(){
   }
   // 炎の明滅
   float hot=smoothstep(.55,.8,c.g)*pool(o,vec2(1812,1015),vec2(40,60)); c*=1.+hot*(FL-1.)*.5;
-  // 紙の端をページの地色へ溶かす
-  vec2 e=min(o,Z-o);float k=smoothstep(0.,150.,min(e.x,e.y));
-  vec3 pd=vec3(.988,.922,.820),pn=mix(vec3(.098,.142,.205),vec3(.33,.31,.31),smoothstep(300.,1900.,o.y));
-  c=mix(mix(pd,pn,NT),c,k);
   vec3 g=grade(c,o);
+  if(mk<.996)g=mix(outside(o),g,mk);
+  // 足元にかかる霧
+  float w=smoothstep(.46,.78,fbm(vec2(o.x*.0042-T*.05,o.y*.011)))*smoothstep(1500.,1660.,o.y+90.*pow(abs(o.x-1152.)/943.,2.)*4.)*mk;
+  g=mix(g,mix(vec3(.88,.875,.90),vec3(.36,.46,.55)*mix(1.,.62,N),NT),w*mix(.34,.30,NT));
   gl_FragColor=vec4(g,1.);
 }`;
 
@@ -303,6 +338,7 @@ void main(){vec2 p=pos();
   float s=TEA<.5?0.:steam(p,S0.xy,82.,9.,1.)*S0.z+steam(p,vec2(1587,1037),76.,9.,5.)*.9+steam(p,vec2(1616,1021),54.,6.,9.)*.8;
   vec3 col=mix(vec3(1.,.97,.92),vec3(1.,.88,.76),N);
   vec4 c=vec4(col*s*.62,s*.62);
+  float ch=steam(p,vec2(1880,306),520.,40.,3.)*1.15;c=c*(1.-ch)+vec4(mix(vec3(.93,.92,.94),vec3(.50,.58,.70)*mix(1.,.7,N),NT)*ch,ch);
   for(int i=0;i<7;i++){float f=float(i),k=fract(T*(.16+.03*f)+f*.37);
     vec2 e=vec2(1795.+f*5.5+sin(T*1.7+f*4.)*7.*k,1040.-k*(70.+f*6.));
     float g=exp(-dot(p-e,p-e)/1.6)*(1.-k)*smoothstep(0.,.1,k)*step(p.x,1838.);c.rgb+=vec3(1.,.55,.18)*g;}
@@ -451,7 +487,7 @@ function croquet(t,dt,s,k){
 
 /* ---------- 見る位置 ---------- */
 let W,H,D;const cam={x:1152,y:850,s:1},to={x:1152,y:850,s:1,go:false};let near=false;
-const fit=()=>Math.min(W/1925,(H-150)/1520),NEAR=()=>Math.min(W/575,H/700);
+const fit=()=>Math.min(W/1925,(H-150)/1520)*(1-.10*ss(.6,.78,W/H)-.04*ss(.9,1.3,W/H)),NEAR=()=>Math.min(W/575,H/700);
 const spot=()=>({x:1152,y:872+(H>W*1.1?0:14/fit()),s:fit()});
 function size(){D=Math.min(devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||w===W&&h===H)return;W=w;H=h;cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);Object.assign(cam,spot());to.go=false}
 let wander=false;
@@ -462,7 +498,11 @@ function labels(){const c=document.documentElement.classList,w=L.next||L.at;$('v
 function look(){wander=false;Object.assign(to,spot(),{go:true})}
 // 寄っている間だけ「全体に戻す」を出す
 function zoomed(){const z=cam.s>fit()*1.18||wander&&Math.hypot(cam.x-spot().x,cam.y-spot().y)*cam.s>W*.12;if(z!==near){near=z;labels()}}
-const lim=()=>{cam.s=Math.min(Math.max(cam.s,fit()*.9),NEAR()*3);cam.x=Math.min(2150,Math.max(150,cam.x));cam.y=Math.min(1650,Math.max(80,cam.y))};
+// 風景の大きさ：どの画面比でも端が見えないところまで広げる
+const lay=()=>.585-.085*ss(.9,1.3,W/H);   // 横長の画面では、月が見えるよう風景を少し下げる
+const wide=()=>{const s=fit(),c=spot().y,w=W/2/s,v=H/2/s,a=lay();return Math.max(3300,2*w,(1250-c+v)/a,(c+v-1250)/(1-a))};
+const lim=()=>{cam.s=Math.min(Math.max(cam.s,fit()),NEAR()*3);const S=wide(),w=W/2/cam.s,v=H/2/cam.s,in_=(x,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,x));
+  cam.x=in_(in_(cam.x,150,2150),1152-S/2+w,1152+S/2-w);cam.y=in_(in_(cam.y,80,1650),1250-S*lay()+v,1250+S*(1-lay())-v)};
 const pt=new Map();let moved=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
@@ -524,7 +564,7 @@ function frame(ms){
 }
 function paint(at,s){
   CGV=at==='read'?1:0;
-  gl.disable(gl.BLEND);use(P.room,full,{...s,DP:D});gl.uniform1i(P.room.u.A,0);gl.uniform1i(P.room.u.A2,4);draw(full);
+  gl.disable(gl.BLEND);use(P.room,full,{...s,DP:D,SB:wide(),AY:lay()});for(const[k,v]of[['A',0],['A2',4],['BD',19],['BN',20],['MK',21]])gl.uniform1i(P.room.u[k],v);draw(full);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const tea=at==='tea';let cup=[0,0];
   let NBV=0;const spr=(tx,sz,Q,M,O,a)=>{use(P.spr,quad,{AL:a,NB:NBV});const u=P.spr.u;gl.uniform1i(u.A,tx);gl.uniform2f(u.AS,...sz);gl.uniform4f(u.Q,...Q);gl.uniform4f(u.M,...M);gl.uniform2f(u.O,...O);draw(quad)};
@@ -578,7 +618,7 @@ function paint(at,s){
   use(P.air,full,s);gl.uniform3f(P.air.u.S0,cup[0],cup[1],1-.75*s.tilt);draw(full);
 }
 if(!gl)$('wait').textContent='This device can’t play the room.';
-else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','desk_b.webp','bed.webp','bits.webp','croquet_t.webp','croquet_k.webp','croquet_b.webp','croquet_w.webp','desk_k.webp','desk_f.webp','desk_g.webp','read_f.webp','read_r.webp','read_s.webp'].map((f,i)=>load(f,i<15?i:i+1))).then(()=>{
+else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','desk_b.webp','bed.webp','bits.webp','croquet_t.webp','croquet_k.webp','croquet_b.webp','croquet_w.webp','desk_k.webp','desk_f.webp','desk_g.webp','read_f.webp','read_r.webp','read_s.webp','out_day.webp','out_night.webp','mask.png'].map((f,i)=>load(f,i<15?i:i+1))).then(()=>{
   P={room:progT(VS,ROOM),body:prog(BVS,BODY),desk:prog(DKV,FIG),head:prog(HDV,FIG),spr:prog(SVS,SPR),air:prog(VS,AIR),bed:prog(BEDV,FIG),cw:prog(CWV,FIG),cb:prog(CBV,FIG),ball:prog(BVX,BALL),sha:prog(BVX,SHA),over:prog(VS,OVER),rh:prog(RHV,FIG),rs:prog(RSV,FIG),pg:prog(PGV,PGF)};
   SNAP=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,SNAP);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.enableVertexAttribArray(0);
   const hr=new Date().getHours();L.isNight=hr>=18||hr<6;if(hr>=23||hr<6){L.at='bed';L.dark=true}   // 開いた人の時計に合わせて始まる
