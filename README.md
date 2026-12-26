@@ -1,4 +1,4 @@
-# Wardin's Room
+# The Regrettably Late Nights of Wardin
 
 ダスクミア（DUSKMERE）にある、ワーディンの丸い部屋。イラストの質感を残したまま動かす、2Dのシネマグラフです。
 

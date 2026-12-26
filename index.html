@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Wardin's Room</title>
+<title>The Regrettably Late Nights of Wardin</title>
 <meta name="description" content="A small round room in Duskmere, where a rabbit named Wardin quietly lives.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2324365c'/><path d='M38 13a19 19 0 1 0 13 28A17 17 0 0 1 38 13z' fill='%23fbe6c4'/></svg>">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Wardin’s Room">
+<meta property="og:title" content="The Regrettably Late Nights of Wardin">
 <meta property="og:description" content="A small round room in Duskmere, where a rabbit named Wardin quietly lives.">
 <meta property="og:url" content="https://kadan200.github.io/wardins-room/">
 <meta property="og:image" content="https://kadan200.github.io/wardins-room/images/og.jpg">
@@ -22,7 +22,10 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:600 19px/1.4 "Cormorant Garamond","EB Garamond",Garamond,Georgia,serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
-h1{position:fixed;left:16px;top:13px;margin:0;font-size:clamp(25px,7vw,34px);line-height:1.1;font-weight:600;letter-spacing:.01em;pointer-events:none;transition:color .6s;text-shadow:0 0 6px #efeaf0,0 0 14px #efeaf0,0 0 26px #efeaf0}
+h1{position:fixed;left:16px;top:13px;margin:0;font:italic 600 clamp(24px,6.8vw,38px)/1.08 "Title Italic","EB Garamond",Garamond,Georgia,serif;font-feature-settings:"swsh","dlig";pointer-events:none;transition:color .6s;text-shadow:0 0 6px #efeaf0,0 0 14px #efeaf0,0 0 26px #efeaf0}
+h1 small{display:block;margin-top:5px;font:600 clamp(14px,3.9vw,18px)/1.2 "Title Roman","EB Garamond",Garamond,Georgia,serif;font-feature-settings:"dlig"}
+@font-face{font-family:'Title Italic';font-style:italic;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-italic-title.woff2) format('woff2')}
+@font-face{font-family:'Title Roman';font-weight:600;font-display:swap;src:url(fonts/eb-garamond-title.woff2) format('woff2')}
 .night h1,.dim h1{text-shadow:0 1px 3px #0d1730,0 0 14px #0d1730,0 0 26px #0d1730}
 .dim:not(.night){--bg:#6e6278}
 .near h1{color:#fff3df;text-shadow:0 1px 3px #1c0f0a,0 0 14px #1c0f0a,0 0 26px #1c0f0a}
@@ -43,6 +46,7 @@ nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5p
 button{pointer-events:auto;min-height:46px;padding:8px 2px;border:0;border-radius:4px;background:var(--btn);color:var(--on);font:inherit;font-size:clamp(16px,4.5vw,20px);line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:pointer}
 #top{position:fixed;right:12px;top:10px;display:flex;gap:6px}
 #top [hidden]{display:none}
+@media(max-width:700px){#top{top:calc(34px + 2.2 * clamp(24px,6.8vw,38px))}}
 #top button{padding:0 14px 1px;min-height:44px;font-size:18px}
 nav [aria-pressed=true]{background:#c9973f;color:#2a1710}
 button:active{transform:translateY(1px)}
@@ -52,7 +56,7 @@ button:disabled{opacity:.55;cursor:default}
 </head>
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="A round room with stone walls where a rabbit in round glasses lives: taking tea, typing at his desk, playing croquet with a sock brownie, reading on the floor late at night, and sleeping beside his bear"></canvas>
-<h1>Wardin’s Room</h1>
+<h1>The Regrettably Late <br>Nights of Wardin<small>A Most Uneventful Evening in Duskmere</small></h1>
 <p id="wait">Lighting the lamps</p>
 <div id="top"><button id="view" hidden>Whole room</button></div>
 <footer>
