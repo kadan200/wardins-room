@@ -52,7 +52,14 @@ button{position:relative;pointer-events:auto;min-height:52px;padding:0 2px 3px;b
 nav button{transition:color .5s}
 nav [aria-pressed=true]{color:var(--mark)}
 @media(hover:hover){nav button:hover,#view:hover{color:var(--mark)}}
-#top{position:fixed;right:12px;top:10px;display:flex;gap:6px}
+#by{position:fixed;right:4px;top:4px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;font-size:15px;line-height:1;color:var(--ink);text-decoration:none;white-space:nowrap;text-shadow:0 0 5px #efeaf0,0 0 12px #efeaf0;transition:color .5s;-webkit-tap-highlight-color:transparent}
+#by svg{width:12px;height:12px;fill:currentColor}
+.night #by,.dim #by,.near #by{color:#fff3df;text-shadow:0 1px 3px #0d1730,0 0 12px #0d1730}
+#by:focus-visible{outline:3px solid #c98f2e;outline-offset:-4px}
+@media(hover:hover){#by:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+@media(max-width:359px){#by b{display:none}}
+#by b{font-weight:400}
+#top{position:fixed;right:12px;top:54px;display:flex;gap:6px}
 #top [hidden]{display:none}
 @media(max-width:700px){#top{top:calc(44px + 2.2 * clamp(24px,6.8vw,38px))}}
 #top button{padding:0 18px 2px;min-height:46px;font-size:18px}
@@ -64,6 +71,7 @@ button:disabled{opacity:.55;cursor:default}
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="A round room with stone walls where a rabbit in round glasses lives: taking tea, typing at his desk, playing croquet with a sock brownie, reading on the floor late at night, and sleeping beside his bear"></canvas>
 <h1>The Regrettably Late <br>Nights of Wardin<small>A Most Uneventful Evening in Duskmere</small></h1>
+<a id="by" href="https://x.com/kadan_niwa" target="_blank" rel="noopener noreferrer" aria-label="Made by mosslet / Kadan, on X"><span><b>mosslet / </b>Kadan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></a>
 <p id="wait">Lighting the lamps</p>
 <div id="top"><button id="view" hidden>Whole room</button></div>
 <footer>
