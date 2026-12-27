@@ -39,8 +39,10 @@ h1 small{display:block;margin-top:5px;font:400 clamp(14px,3.9vw,18px)/1.2 "Title
 .near h1{color:#fff3df;text-shadow:0 1px 3px #1c0f0a,0 0 14px #1c0f0a,0 0 26px #1c0f0a}
 #wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
 footer{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:780px;margin:auto;display:grid;justify-items:end;gap:8px;pointer-events:none}
-nav{position:relative;width:100%;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;padding:4px 14px}
-@media(min-width:700px){nav{display:flex;padding:0 12px}}
+nav{position:relative;width:100%;display:grid;grid-template-columns:repeat(12,1fr);padding:4px 8px}
+nav button{grid-column:span 3}
+nav button:nth-child(n+5){grid-column:span 4}
+@media(min-width:700px){nav{display:flex;justify-content:space-between;padding:0 14px}}
 nav button{min-width:44px}
 nav::before,#view::before{content:"";position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--label) 14 fill / 14px stretch}
 nav,#view{isolation:isolate}
@@ -90,7 +92,7 @@ button:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" role="img" aria-label="A round room with stone walls where a rabbit in round glasses lives: taking tea, typing at his desk, playing croquet with a sock brownie, reading on the floor late at night, and sleeping beside his bear"></canvas>
+<canvas id="c" tabindex="0" role="img" aria-label="A round room with stone walls where a rabbit in round glasses lives: having toast for breakfast, choosing a book from the shelves, taking tea, typing at his desk, playing croquet with a sock brownie, reading on the floor late at night, and sleeping beside his bear"></canvas>
 <h1>The Regrettably Late <br>Nights of Wardin<small>A Most Uneventful Evening in Duskmere</small></h1>
 <a id="by" href="https://x.com/kadan_niwa" target="_blank" rel="noopener noreferrer" aria-label="Made by mosslet / Kadan, on X"><span><b>mosslet / </b>Kadan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></a>
 <p id="wait">Lighting the lamps</p>
@@ -102,7 +104,6 @@ button:disabled{opacity:.55;cursor:default}
 </div>
 <nav aria-label="How Wardin spends his time">
 <button data-to="breakfast" aria-pressed="false">Breakfast</button>
-<button data-to="botany" aria-pressed="false">Botany</button>
 <button data-to="shelf" aria-pressed="false">Books</button>
 <button data-to="tea" aria-pressed="false">Tea</button>
 <button data-to="desk" aria-pressed="false">Writing</button>
@@ -343,23 +344,6 @@ const BWV=FV('BR,EL,ER,HR,BK,TL',`
   p.y+=BK*g(a,vec2(1335,875),vec2(66,48));
   if(a.x<1230.&&a.y>890.&&a.y<970.)p=rot(p,vec2(1230,935),TL*smoothstep(1230.,1214.,a.x));
   p.y-=BR*2.*smoothstep(1000.,850.,a.y);`);
-// 植物の観察：虫眼鏡の手だけ別に動かす
-const BOV=FV('BR,EL,ER,HR,MR,TL;uniform vec2 MV',`
-  float hd=smoothstep(1250.,1222.,a.x)*smoothstep(982.,992.,a.y)*smoothstep(1112.,1096.,a.y);
-  if(a.x<1272.&&a.y<880.)p=rot(p,vec2(1252,880),EL*smoothstep(0.,70.,880.-a.y));
-  if(a.x>1284.&&a.y<892.)p=rot(p,vec2(1312,892),ER*smoothstep(0.,70.,892.-a.y));
-  p=mix(p,rot(p,vec2(1290,1002),HR),smoothstep(1014.,984.,a.y)*(1.-hd));
-  p=mix(p,rot(a,vec2(1244,1066),MR)+MV,hd);
-  if(a.x>1422.&&a.y>1100.)p=rot(p,vec2(1422,1130),TL*smoothstep(1422.,1434.,a.x)*smoothstep(1172.,1150.,a.y));
-  p.y-=BR*2.*smoothstep(1200.,1030.,a.y);`);
-// 歩く鉢植え：茎、花の首、葉、二本の足
-const PLV=FV('SW,NK,LF,RF,K1,K2,HP,OX',`
-  if(a.y<1066.)p=rot(p,vec2(1112,1066),NK*smoothstep(1066.,1052.,a.y));
-  if(a.x<1108.&&a.y>1106.&&a.y<1172.)p=rot(p,vec2(1112,1144),LF*smoothstep(1108.,1090.,a.x));
-  if(a.x>1140.&&a.y>1096.&&a.y<1150.)p=rot(p,vec2(1140,1142),RF*smoothstep(1140.,1160.,a.x));
-  p=rot(p,vec2(1125,1166),SW*smoothstep(1166.,1070.,a.y));
-  if(a.y>1248.){if(a.x<1130.)p=rot(p,vec2(1104,1252),K1*smoothstep(1250.,1262.,a.y));else p=rot(p,vec2(1157,1250),K2*smoothstep(1250.,1262.,a.y));}
-  p+=vec2(OX,-HP);`);
 // 朝食
 const BKV=FV('BR,EL,ER,HR,HD,CH,F1,F2',`
   if(a.x<1494.&&a.y<812.)p=rot(p,vec2(1470,812),EL*smoothstep(0.,70.,812.-a.y));
@@ -402,9 +386,9 @@ const CBV=FV('BR,HR,BT,HT,HP,SW,LN;uniform vec2 OF',`
   p=rot(p,vec2(1217,1128),SW*bm);
   p.y-=BT*8.*smoothstep(1252.,1234.,a.x)*(a.y<1106.?smoothstep(1228.,1221.,a.x):1.);
   p=rot(p,vec2(1285,1232),LN);p.y-=HP;p+=OF;`);
-const FIG=COMMON+LIT+`varying vec2 t,o;uniform sampler2D A;uniform vec4 RC,L1,L2,GZ;uniform float BL,AL,GN;
+const FIG=COMMON+LIT+`varying vec2 t,o;uniform sampler2D A;uniform vec4 RC,L1,L2;uniform float BL,AL,GN;
 void ld(inout vec2 p,vec4 l){float u=(p.x-l.x)/l.y;if(abs(u)>1.)return;float st=l.z-6.,ln=l.z+l.w*BL*(1.-u*u*u*u);if(p.y>st&&p.y<ln)p.y=st+(p.y-st)*6./(ln-st);}
-void main(){vec2 p=t;if(BL>0.){ld(p,L1);ld(p,L2);}if(GZ.z>0.)p-=GZ.xy*smoothstep(1.,.3,length((p-GZ.zw)/vec2(15,11)));vec4 c=texture2D(A,(p-RC.xy)/RC.zw)*AL;gl_FragColor=vec4(grade(lit(c.rgb/max(c.a,.001),o),o)*(1.+GN)*c.a,c.a);}`;
+void main(){vec2 p=t;if(BL>0.){ld(p,L1);ld(p,L2);}vec4 c=texture2D(A,(p-RC.xy)/RC.zw)*AL;gl_FragColor=vec4(grade(lit(c.rgb/max(c.a,.001),o),o)*(1.+GN)*c.a,c.a);}`;
 // 転がる玉：模様だけを球の上で回す
 const BVX=`attribute vec2 a;uniform vec2 R,C;uniform vec3 V;uniform float RD;varying vec2 q,o;void main(){q=a*2.-1.;o=C+q*RD;vec2 s=(o-V.xy)*V.z/R*2.;gl_Position=vec4(s.x,-s.y,0,1);}`;
 const BALL=COMMON+LIT+`varying vec2 q,o;uniform sampler2D A;uniform vec2 UV;uniform vec3 AX;uniform float AN;
@@ -441,7 +425,7 @@ function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER
 const buf=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return{b,n:a.length/2}};
 const full=buf([-1,-1,3,-1,-1,3]),quad=buf([0,0,1,0,0,1,0,1,1,0,1,1]),grid=(x0,y0,w,h)=>{const a=[],s=5;
   for(let y=y0;y<y0+h;y+=s)for(let x=x0;x<x0+w;x+=s)a.push(x,y,x+s,y,x,y+s,x,y+s,x+s,y,x+s,y+s);return buf(a)},
- mesh=grid(1330,690,260,430),deskM=grid(890,730,250,210),headM=grid(950,550,180,210),readM=grid(1050,1010,400,280),page=(()=>{const a=[],n=14;for(let i=0;i<n;i++){const x=i/n,X=(i+1)/n;a.push(x,0,X,0,x,1,x,1,X,0,X,1)}return buf(a)})(),bedM=grid(360,740,520,600),cwM=grid(890,890,270,470),cbM=grid(1195,975,165,265),shM=grid(1182,570,258,516),bwM=grid(1184,580,240,500),boM=grid(1146,756,312,548),plM=grid(1028,950,205,385),bkM=grid(1332,692,268,468);
+ mesh=grid(1330,690,260,430),deskM=grid(890,730,250,210),headM=grid(950,550,180,210),readM=grid(1050,1010,400,280),page=(()=>{const a=[],n=14;for(let i=0;i<n;i++){const x=i/n,X=(i+1)/n;a.push(x,0,X,0,x,1,x,1,X,0,X,1)}return buf(a)})(),bedM=grid(360,740,520,600),cwM=grid(890,890,270,470),cbM=grid(1195,975,165,265),shM=grid(1182,570,258,516),bwM=grid(1184,580,240,500),bkM=grid(1332,692,268,468);
 const load=(src,un)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,/webp/.test(src));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);if(gl2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}ok()};i.onerror=()=>no(Error(src));i.src='images/'+src});
@@ -449,7 +433,7 @@ const load=(src,un)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{gl.
 /* ---------- 暮らしの動き ---------- */
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
 const L={night:0,dark:false,sip:-1,nextSip:6,blink:-1,nextBlink:2,dbl:false,el:-1,er:-1,nextEar:3.5,foot:-1,nextFoot:9,nose:-1,nextNose:4,clock:-1,nextClock:5,moth:-1,nextMoth:3,bear:-1,peek:-1,nextPeek:14,sleep:0,
-  at:'tea',nt:0,isNight:false,mv:-1,next:'',old:null,nextMove:70,typing:false,typeT:0,star:-1,nextStar:9,x1:0,x2:0,p1:0,p2:0,wag:0,cq:-1,nextCq:3,toDay:false,bq:-1,fz:-1,ba:0,flee:false,nextB:9,face:0,turn:-1,look:0,pg:-1,nextPg:4,kick:0,nextKick:6,bt:-1,flip:0,fd:1.8,lean:-1,nextLean:4,pb:-1,nextPb:2,hop:-1,nextHop:12,gx:0,gy:0,tx:4,ty:-1,nextGz:2,bite:-1,nextBite:4};
+  at:'tea',nt:0,isNight:false,mv:-1,next:'',old:null,nextMove:70,typing:false,typeT:0,star:-1,nextStar:9,x1:0,x2:0,p1:0,p2:0,wag:0,cq:-1,nextCq:3,toDay:false,bq:-1,fz:-1,ba:0,flee:false,nextB:9,face:0,turn:-1,look:0,pg:-1,nextPg:4,kick:0,nextKick:6,bt:-1,flip:0,fd:1.8,bite:-1,nextBite:4};
 const run=(k,t,d)=>{if(L[k]<0)return -1;const x=(t-L[k])/d;if(x>=1){L[k]=-1;return -1}return Math.max(0,x)};
 const sipLen=6.4;
 function sip(){if(L.sip<0&&!L.dark&&L.mv<0){L.sip=now;L.nextSip=now+rnd(15,24)}}
@@ -465,17 +449,17 @@ function fade(t){
 const home=w=>w==='browse'?'shelf':w;
 function place(w){const same=home(w)===home(L.at),nm=L.nextMove;if(w==='bed'){L.dark=true;L.isNight=true}else{L.dark=false;if(L.toDay)L.isNight=false;if(w==='read')L.isNight=true;if(w==='breakfast')L.isNight=false}
   L.pg=-1;L.nextPg=now+rnd(4,7);L.kick=0;L.nextKick=now+rnd(5,9);L.toDay=false;L.sleep=w==='bed'?1:0;L.cq=-1;L.nextCq=now+rnd(2.5,4);L.bq=-1;L.ba=0;L.flee=false;L.nextB=now+rnd(7,10);
-  L.at=w;L.sip=-1;L.typing=true;L.typeT=now+rnd(5,9);L.nextSip=now+rnd(5,8);L.nextMove=same?nm:now+rnd(60,100);L.flip=now+(w==='browse'?rnd(18,28):rnd(8,12));L.lean=L.hop=L.bite=-1;L.nextLean=now+rnd(3,5);L.nextHop=now+rnd(9,14);L.nextBite=now+rnd(3,5);labels()}
+  L.at=w;L.sip=-1;L.typing=true;L.typeT=now+rnd(5,9);L.nextSip=now+rnd(5,8);L.nextMove=same?nm:now+rnd(60,100);L.flip=now+(w==='browse'?rnd(18,28):rnd(8,12));L.bite=-1;L.nextBite=now+rnd(3,5);labels()}
 let now=0,last=0;
 function life(t,dt){
   const FO=fade(t);   // 場所の入れ替えは、その場面の計算より先に済ませる
   L.night+=((L.dark?1:0)-L.night)*Math.min(1,dt*1.6);
   L.sleep+=((L.dark?1:0)-L.sleep)*Math.min(1,dt*.55);
   L.nt+=((L.isNight?1:0)-L.nt)*Math.min(1,dt*1.7);if(Math.abs(L.nt-L.isNight)<.003)L.nt=+L.isNight;
-  const awake=L.sleep<.4,desk=L.at==='desk',tea=L.at==='tea',crq=L.at==='croquet',bed=L.at==='bed',read=L.at==='read',brk=L.at==='breakfast',bot=L.at==='botany',shf=L.at==='shelf',brw=L.at==='browse';
+  const awake=L.sleep<.4,desk=L.at==='desk',tea=L.at==='tea',crq=L.at==='croquet',bed=L.at==='bed',read=L.at==='read',brk=L.at==='breakfast',shf=L.at==='shelf',brw=L.at==='browse';
   if(!calm){
     if(t>L.nextSip){if(awake&&tea)sip();else L.nextSip=t+8}
-    if(t>L.nextMove){if(awake&&L.sip<0&&!pt.size&&!(crq&&L.cq>=0)&&!bed){const r=L.isNight?['tea','desk','shelf','read','bed']:['botany','shelf','tea','croquet','desk'];move(r[(r.indexOf(home(L.at))+1)%r.length])}else L.nextMove=t+15}
+    if(t>L.nextMove){if(awake&&L.sip<0&&!pt.size&&!(crq&&L.cq>=0)&&!bed){const r=L.isNight?['tea','desk','shelf','read','bed']:['shelf','tea','croquet','desk'];move(r[(r.indexOf(home(L.at))+1)%r.length])}else L.nextMove=t+15}
     if(t>L.nextStar){if(L.nt>.9)L.star=t;L.nextStar=t+rnd(16,34)}
     if(t>L.nextBlink){L.blink=t;L.dbl=Math.random()<.25;L.nextBlink=t+rnd(2.4,5.5)}
     if(t>L.nextEar){L[Math.random()<.5?'el':'er']=t;L.nextEar=t+rnd(awake?3:7,awake?8:14)}
@@ -535,7 +519,6 @@ function life(t,dt){
   if(brw){   // 行を追って、行末でふっと戻る
     const c=(t*.21)%1,lk=c<.86?c/.86:1-(c-.86)/.14,k=live*(1-L.sleep);
     Object.assign(s,ears,{HR:.026*(lk-.5)*k+.07*L.sleep,BK:(1.5*Math.sin(t*.7)+.8*Math.sin(t*.29))*k+3*L.sleep,TL:.05*Math.sin(t*1.1+1)*live+(f<0?0:.16*fe*Math.sin(bt*1.6))})}
-  if(bot)botany(t,dt,s,ears,live,awake);
   if(brk){   // ひと口かじって、しばらく噛む
     if(!calm&&awake&&t>L.nextBite){if(L.bite<0)L.bite=t;L.nextBite=t+rnd(12,17)}
     const z=run('bite',t,8.4),u=z<0?0:z*8.4,up=z<0?0:ss(0,1.3,u)*(1-ss(2.3,3.7,u)),nip=z<0?0:Math.sin(Math.min(1,Math.max(0,(u-1.35)/.75))*Math.PI),ch=z<0?0:ss(2.2,2.7,u)*(1-ss(7.2,8.2,u));
@@ -552,19 +535,6 @@ function life(t,dt){
     Object.assign(s,{HR:.022*(lk-.5)-.02*r+.045*L.sleep,HD:5*L.sleep+1.2*r-s.BR*.8,PM:.03*Math.sin(t*1.1)+.05*r,EL:tw(e1)*.12-.05*L.sleep+.012*Math.sin(t*.9)-.03*L.kk,ER:-tw(e2)*.12+.06*L.sleep+.012*Math.sin(t*.8+2)+.03*L.kk,
       F1:-.30*L.kk*(.5-.5*Math.cos(t*4.6)),TL:.10*L.kk*Math.sin(t*9.2)+.02*Math.sin(t*1.2),PX:-9*r,PY:-6*r,BT:.028*Math.sin(t*.42)*(calm?0:1)+(bt<0?0:Math.sin(bt*Math.PI*3)*(1-bt)*.12)-.03*r})}
   return s}
-/* 目玉の花の鉢植えを観察する。のぞき込むと、向こうも見返し、少し身を引く */
-function botany(t,dt,s,ears,live,awake){
-  if(live&&awake){
-    if(t>L.nextLean){if(L.hop<0)L.lean=t;L.nextLean=t+rnd(11,16)}
-    if(t>L.nextHop){if(L.lean<0){L.hop=t;L.nextHop=t+rnd(16,26)}else L.nextHop=t+2}}
-  if(live&&t>L.nextPb){L.pb=t;L.nextPb=t+rnd(2.2,5)}
-  const e=run('lean',t,6.2),in_=e<0?0:ss(0,.24,e)*(1-ss(.74,1,e)),h=run('hop',t,2.1),pb=run('pb',t,.34);
-  if(t>L.nextGz){const c=Math.random();[L.tx,L.ty]=c<.5?[4.2,-1]:c<.7?[0,1.2]:c<.87?[-4.6,.4]:[1.5,-2.4];L.nextGz=t+rnd(1.1,3.2)}
-  const gx=in_>.3?4.2+.8*Math.sin(t*5):L.tx,gy=in_>.3?-.8:L.ty,k=Math.min(1,dt*16);L.gx+=(gx-L.gx)*k;L.gy+=(gy-L.gy)*k;
-  const q=h<0?0:h*2.1,on=h<0?0:ss(0,.12,h)*(1-ss(.88,1,h)),st=q*Math.PI*2*1.9;   // じたばたと足踏み
-  Object.assign(s,ears,{HR:-.05*in_+(.012*Math.sin(t*.45))*live-.06*L.sleep,MR:(-.05*in_+.03*Math.sin(t*.8))*live,MV:[(-7*in_+1.6*Math.sin(t*.55))*live,(-2*in_+1.8*Math.sin(t*.9+1))*live],TL:.06*Math.sin(t*1.1)*live});
-  s.pl={BL:Math.max(pb<0?0:Math.sin(pb*Math.PI),ss(.4,.9,L.sleep)),GZ:[L.gx,L.gy],SW:(.022*Math.sin(t*.95)-.055*in_)*live+.05*on*Math.sin(st),NK:(.05*Math.sin(t*.7+1)-.05*in_)*live+.08*on*Math.sin(st+1)+.16*L.sleep,
-    LF:(.035*Math.sin(t*1.1))*live+.22*on*Math.max(0,Math.sin(st*2)),RF:(.035*Math.sin(t*1.1+2))*live-.22*on*Math.max(0,Math.sin(st*2+.6)),K1:.24*on*Math.max(0,Math.sin(st)),K2:-.24*on*Math.max(0,-Math.sin(st)),HP:on*Math.abs(Math.sin(st))*4.5,OX:on*Math.sin(st*.5)*3}}
 /* 靴下ブラウニーの夜仕事：ワーディンが眠ると掃除に来る。耳が動けば固まり、見つかれば消える */
 function night(t,dt,stir){
   if(L.bq<0){if(calm||t<L.nextB)return null;L.bq=0;L.flee=false}
@@ -645,12 +615,6 @@ function tap(x,y){const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
     if(i(1220,700,1370,812)){face();return}
     if(i(1185,900,1240,985)){L.foot=now;return}
     if(i(1200,812,1372,1065))return}
-  if(L.at==='botany'){
-    if(i(1040,962,1186,1325)||i(1160,1095,1218,1325)){L.pb=now;if(up_&&L.hop<0){L.lean=-1;L.hop=now;L.nextHop=now+18}return}
-    if(i(1160,990,1246,1105)){if(up_&&L.lean<0)L.lean=now;return}
-    if(i(1200,768,1358,880)){ear();return}
-    if(i(1188,880,1364,1005)){face();return}
-    if(i(1225,1005,1445,1290))return}
   if(L.at==='breakfast'){
     if(i(1425,700,1590,818)){ear();return}
     if(i(1375,890,1450,975)||i(1350,965,1480,1035)){if(up_&&L.bite<0){L.bite=now;L.nextBite=now+15}return}
@@ -705,7 +669,7 @@ function paint(at,s){
   const tea=at==='tea';let cup=[0,0];
   let NBV=0;const spr=(tx,sz,Q,M,O,a)=>{use(P.spr,quad,{AL:a,NB:NBV});const u=P.spr.u;gl.uniform1i(u.A,tx);gl.uniform2f(u.AS,...sz);gl.uniform4f(u.Q,...Q);gl.uniform4f(u.M,...M);gl.uniform2f(u.O,...O);draw(quad)};
   const PS=[670,480],WS=[720,860],BS=[860,600];
-  const fig=(p,m,tx,rc,u)=>{use(p,m,{BL:0,NB:0,GN:0,...s,AL:1,...u});if(p.u.OF)gl.uniform2f(p.u.OF,...(u.OF||[0,0]));if(p.u.MV)gl.uniform2f(p.u.MV,...s.MV);if(p.u.GZ)gl.uniform4f(p.u.GZ,...(u.GZ?[...u.GZ,1119,1036]:[0,0,0,0]));gl.uniform1i(p.u.A,tx);gl.uniform4f(p.u.RC,...rc);if(p.u.L1)gl.uniform4f(p.u.L1,...(u.L1||[1042,11,1072.5,12]));if(p.u.L2)gl.uniform4f(p.u.L2,...(u.L2||[1085.5,6,1067,13]));draw(m)};
+  const fig=(p,m,tx,rc,u)=>{use(p,m,{BL:0,NB:0,GN:0,...s,AL:1,...u});if(p.u.OF)gl.uniform2f(p.u.OF,...(u.OF||[0,0]));gl.uniform1i(p.u.A,tx);gl.uniform4f(p.u.RC,...rc);if(p.u.L1)gl.uniform4f(p.u.L1,...(u.L1||[1042,11,1072.5,12]));if(p.u.L2)gl.uniform4f(p.u.L2,...(u.L2||[1085.5,6,1067,13]));draw(m)};
   const turn=(tx,sz,src,at,w,h,pv,a,mv=[0,0])=>{const c=Math.cos(a),n=Math.sin(a),dx=at[0]-pv[0],dy=at[1]-pv[1];spr(tx,sz,src,[w*c,w*n,-h*n,h*c],[pv[0]+dx*c-dy*n+mv[0],pv[1]+dx*n+dy*c+mv[1]],1)};
   if(at==='bed'){
     NBV=1;fig(P.bed,bedM,6,[360,740,520,600],{BL:0});
@@ -736,17 +700,13 @@ function paint(at,s){
     turn(7,BS,[610,0,240,420],[1030,1150],120,210,[1066,1195],s.MA,mv);
     turn(7,BS,[300,280,120,120],[1030,1175],60,60,[1066,1195],s.MA*.25,mv);
   }else if(at==='shelf'||at==='browse'){
-    const sh=at==='shelf';spr(27,[960,620],[sh?0:240,335,230,280],[230,0,0,280],[1170,820],1);
+    const sh=at==='shelf';spr(26,[480,570],[sh?0:240,0,230,280],[230,0,0,280],[1170,820],1);
     if(sh)fig(P.shf,shM,22,[1182,570,258,516],{L1:[1318,11,745,11],L2:[0,1,0,0]});
     else fig(P.brw,bwM,23,[1184,580,240,500],{L1:[1289,11,763.5,8],L2:[1342,8.5,757,7]});
-  }else if(at==='botany'){
-    spr(27,[960,620],[0,0,550,330],[550,0,0,330],[1010,1060],1);
-    fig(P.plt,plM,26,[1028,950,300,400],{...s.pl,L1:[1119,17,1027.5,16],L2:[0,1,0,0]});
-    fig(P.bot,boM,24,[1146,756,312,548],{L1:[1227,7,946,7],L2:[1276,11,948.5,8]});
   }else if(at==='breakfast'){
-    spr(27,[960,620],[560,0,380,280],[380,0,0,280],[1320,925],1);
-    fig(P.brk,bkM,25,[1332,692,268,468],{L1:[1447,9,858,8],L2:[1502,12,864.5,8]});
-    turn(26,[600,800],[430,0,144,180],[1378,885],72,90,[1432,958],.30*s.UP+.05*s.NIP,[8*s.UP-3*s.NIP,-9*s.UP+2*s.NIP-s.BR]);
+    spr(26,[480,570],[0,285,380,280],[380,0,0,280],[1320,925],1);
+    fig(P.brk,bkM,24,[1332,692,268,468],{L1:[1447,9,858,8],L2:[1502,12,864.5,8]});
+    turn(25,[152,188],[4,4,144,180],[1378,885],72,90,[1432,958],.30*s.UP+.05*s.NIP,[8*s.UP-3*s.NIP,-9*s.UP+2*s.NIP-s.BR]);
   }else if(!tea){
     spr(12,[250,210],[0,0,250,210],[250,0,0,210],[890,730],1);
     fig(P.desk,deskM,5,[890,730,250,210],{BL:0});
@@ -766,8 +726,8 @@ function paint(at,s){
   use(P.air,full,s);gl.uniform3f(P.air.u.S0,cup[0],cup[1],tea?1-.75*s.tilt:0);draw(full);
 }
 if(!gl)$('wait').textContent='This device can’t play the room.';
-else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','desk_b.webp','bed.webp','bits.webp','croquet_t.webp','croquet_k.webp','croquet_b.webp','croquet_w.webp','desk_k.webp','desk_f.webp','desk_g.webp','read_f.webp','read_r.webp','read_s.webp','out_day.webp','out_night.webp','mask.png','shelf.webp','browse.webp','bot.webp','brk.webp','bits2.webp','still2.webp'].map((f,i)=>load(f,i<15?i:i+1))).then(()=>{
-  P={room:progT(VS,ROOM),body:prog(BVS,BODY),desk:prog(DKV,FIG),head:prog(HDV,FIG),spr:prog(SVS,SPR),air:prog(VS,AIR),bed:prog(BEDV,FIG),cw:prog(CWV,FIG),cb:prog(CBV,FIG),ball:prog(BVX,BALL),sha:prog(BVX,SHA),over:prog(VS,OVER),rh:prog(RHV,FIG),rs:prog(RSV,FIG),pg:prog(PGV,PGF),shf:prog(SHV,FIG),brw:prog(BWV,FIG),bot:prog(BOV,FIG),plt:prog(PLV,FIG),brk:prog(BKV,FIG)};
+else Promise.all(['day.jpg','wardin.webp','patch.webp','light.png','night.jpg','desk_b.webp','bed.webp','bits.webp','croquet_t.webp','croquet_k.webp','croquet_b.webp','croquet_w.webp','desk_k.webp','desk_f.webp','desk_g.webp','read_f.webp','read_r.webp','read_s.webp','out_day.webp','out_night.webp','mask.png','shelf.webp','browse.webp','brk.webp','bits2.webp','still2.webp'].map((f,i)=>load(f,i<15?i:i+1))).then(()=>{
+  P={room:progT(VS,ROOM),body:prog(BVS,BODY),desk:prog(DKV,FIG),head:prog(HDV,FIG),spr:prog(SVS,SPR),air:prog(VS,AIR),bed:prog(BEDV,FIG),cw:prog(CWV,FIG),cb:prog(CBV,FIG),ball:prog(BVX,BALL),sha:prog(BVX,SHA),over:prog(VS,OVER),rh:prog(RHV,FIG),rs:prog(RSV,FIG),pg:prog(PGV,PGF),shf:prog(SHV,FIG),brw:prog(BWV,FIG),brk:prog(BKV,FIG)};
   SNAP=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,SNAP);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.enableVertexAttribArray(0);
   const hr=new Date().getHours();L.isNight=hr>=18||hr<6;if(hr>=23||hr<6){L.at='bed';L.dark=true}else if(hr<10)L.at='breakfast'   // 開いた人の時計に合わせて始まる
   const hot=window.claude?.hot;hot?.snapshot(()=>({dark:L.dark,at:L.at,isNight:L.isNight}));
