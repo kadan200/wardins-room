@@ -312,8 +312,8 @@ void main(){
   }
   eye(p,vec2(1403.,693.5),vec2(13.4,11.),EG,EB);eye(p,vec2(1477.5,708.),vec2(9.2,8.6),EG*.35,OB);
   // くま
-  float tm=smoothstep(56.,42.,length(p-vec2(746,866)))*smoothstep(912.,888.,p.y);
-  if(tm>0.){float an=TD*tm;vec2 e=p-vec2(748,906);p=vec2(748,906)+mat2(cos(an),-sin(an),sin(an),cos(an))*e;}
+  float tm=smoothstep(60.,40.,length(p-vec2(781,898)))*smoothstep(940.,922.,p.y);
+  if(tm>0.){float an=TD*.6*tm;vec2 e=p-vec2(778,930);p=vec2(778,930)+mat2(cos(an),-sin(an),sin(an),cos(an))*e;}
   vec4 k=tg(p);
   if(k.a<.004){gl_FragColor=vec4(outside(o),1.);return;}
   vec3 c=k.rgb/k.a;
@@ -825,7 +825,7 @@ function tap(x,y){const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
     if(i(1222,990,1268,1095)||i(1060,890,1200,1140)){yes();L.pb=now;if(up_&&L.lean<0){L.lean=now;L.nextLean=now+16}return}
     if(i(1376,664,1430,724)){L.eb=now;L.tx=-3.4;L.ty=2.6;L.nextGz=now+3;return}
     if(i(1452,680,1504,736)){L.ob=now;return}
-    if(i(690,820,800,960)){L.bear=now;return}
+    if(i(695,865,825,1018)){L.bear=now;return}
     ghM.some((h,k)=>{const r=h.r,x0=r[4],y0=r[5]+r[3]*.38;if(!i(x0,y0,x0+r[2],r[5]+r[3]))return false;swing(k,x<r[6]?-1:1);if(k===1)L.mu=now;yes();return true});return}
   if(L.at==='breakfast'){
     if(L.doze>=0&&i(1350,700,1590,1085)){yes();if(now-L.doze>1.9)L.doze=Math.min(L.doze,now-2.62);return}   // うとうとしていたら起こす
