@@ -9,8 +9,8 @@
 - `fonts/` — EB Garamond（SIL Open Font License、`OFL.txt` に全文）
 
 ## 場面
-Tea / Writing / Croquet / Up late / Sleep。右下のトグルで昼夜が切り替わります。
-開いた時刻が18時〜6時なら夜、23時〜6時なら眠っているところから始まります。
+Breakfast / Botany / Books / Tea / Writing / Croquet / Up late / Sleep。右下のトグルで昼夜が切り替わります。
+開いた時刻が6時〜10時なら朝食、18時〜6時なら夜、23時〜6時なら眠っているところから始まります。
 
 ## 手元で見る
 画像を読み込むため、`index.html` を直接開くと動きません。このフォルダで次を実行し、`http://localhost:8000` を開きます。
