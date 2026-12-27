@@ -9,7 +9,7 @@
 - `fonts/` — EB Garamond（SIL Open Font License、`OFL.txt` に全文）
 
 ## 場面
-Breakfast / Books / Tea / Writing / Croquet / Botany / Up late / Sleep。Botanyだけは丸い部屋ではなく温室で、今のところ昼だけの場所です。右下のトグルで昼夜が切り替わります。
+Breakfast / Books / Tea / Writing / Croquet / Botany / Up late / Sleep。Botanyだけは丸い部屋ではなく温室で、昼と夜があります。右下のトグルで昼夜が切り替わります。
 開いた時刻が6時〜10時なら朝食、18時〜6時なら夜、23時〜6時なら眠っているところから始まります。
 
 ## 手元で見る

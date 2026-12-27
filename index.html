@@ -276,17 +276,25 @@ void main(){
   gl_FragColor=vec4(g,1.);
 }`;
 
-// ---- 温室：もう一つの丸い家。昼だけの場所なので、灯りの計算は持たない
+// ---- 温室：もう一つの丸い家。昼と夜の絵を混ぜる。GNは温室側の夜の割合
 const GREEN=COMMON+PIX+`
-uniform sampler2D A; uniform float DP,EB,OB,TD,LG;uniform vec2 EG;
+uniform sampler2D A,A2; uniform float DP,EB,OB,TD,LG,GN;uniform vec2 EG;
 const vec2 Z=vec2(2304,1728);`+OUTS+`
-vec4 tg(vec2 p){
+vec4 t1(vec2 p){
   if(V.z*DP<1.)return TX(A,p/Z,max(0.,-log2(V.z*DP)-.4));
   vec2 s=p-.5,f=fract(s),b=floor(s)+.5;
   vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
   vec2 w=w1+w2,o=w2/w,t0=(b-1.)/Z,t3=(b+2.)/Z,t=(b+o)/Z;float k=w.x*w0.y+w0.x*w.y+w.x*w.y+w3.x*w.y+w.x*w3.y;
   return clamp((TX(A,vec2(t.x,t0.y),0.)*w.x*w0.y+TX(A,vec2(t0.x,t.y),0.)*w0.x*w.y+TX(A,t,0.)*w.x*w.y+TX(A,vec2(t3.x,t.y),0.)*w3.x*w.y+TX(A,vec2(t.x,t3.y),0.)*w.x*w3.y)/k,0.,1.);
 }
+vec4 t2(vec2 p){
+  if(V.z*DP<1.)return TX(A2,p/Z,max(0.,-log2(V.z*DP)-.4));
+  vec2 s=p-.5,f=fract(s),b=floor(s)+.5;
+  vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
+  vec2 w=w1+w2,o=w2/w,t0=(b-1.)/Z,t3=(b+2.)/Z,t=(b+o)/Z;float k=w.x*w0.y+w0.x*w.y+w.x*w.y+w3.x*w.y+w.x*w3.y;
+  return clamp((TX(A2,vec2(t.x,t0.y),0.)*w.x*w0.y+TX(A2,vec2(t0.x,t.y),0.)*w0.x*w.y+TX(A2,t,0.)*w.x*w.y+TX(A2,vec2(t3.x,t.y),0.)*w3.x*w.y+TX(A2,vec2(t.x,t3.y),0.)*w.x*w3.y)/k,0.,1.);
+}
+vec4 tg(vec2 p){return GN<.002?t1(p):GN>.998?t2(p):mix(t1(p),t2(p),GN);}
 // 目玉の花：花びらを上から引き下ろして、まばたきにする
 void eye(inout vec2 p,vec2 c,vec2 r,vec2 gz,float k){
   vec2 d=(p-c)/r;float l=dot(d,d);if(l>1.3)return;
@@ -313,18 +321,26 @@ void main(){
   // 曇り硝子の向こうを流れる霧
   float gls=smoothstep(.10,.05,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))*smoothstep(.58,.72,c.g)*smoothstep(750.,700.,o.y);
   float f=fbm(vec2(o.x*.007-T*.07,o.y*.010+T*.015))+.5*fbm(vec2(o.x*.013+T*.05,o.y*.02));
-  c+=vec3(.26,.26,.25)*(f-.74)*gls;
+  c+=vec3(.26,.26,.25)*(f-.74)*gls*(1.-GN);
+  if(GN>.01){   // 夜の硝子：霧、またたく星、月、映ったランプ
+    float gn=smoothstep(.02,.08,c.b-c.r)*smoothstep(770.,730.,o.y)*GN,lu=dot(c,vec3(.33));
+    c+=vec3(.10,.13,.18)*(f-.70)*gn;
+    vec3 bl=TX(A2,o/Z,max(3.,3.-log2(V.z*DP))).rgb;float st=smoothstep(.05,.13,lu-dot(bl,vec3(.33)))*step(o.y,470.)*step(length(o-vec2(1220.,378.))*-1.,-46.)*smoothstep(-.02,.03,c.b-c.r)*smoothstep(.94,1.,GN);
+    c=mix(c,bl,st*(.42+.42*sin(T*(1.2+2.*h2(floor(o/16.)))+40.*h2(floor(o/16.)+3.))));
+    c+=vec3(.16,.18,.17)*pool(o,vec2(722,408),vec2(40,42))*GN*(.5+.5*sin(T*.6));
+    c*=1.+GN*(.10*LG+.05*sin(T*2.3))*pool(o,vec2(1220,378),vec2(34,30));
+  }
   float win=pool(o,vec2(1152,860),vec2(62,44)),hot=smoothstep(.35,.7,c.r-c.b);
   c*=1.+hot*win*(FL-1.)*1.1;
   // 火とランプの明滅が、まわりへ少しこぼれる
-  c*=1.+vec3(.42,.24,.08)*(FL-1.)*(pool(o,vec2(1150,1000),vec2(230,120))+.6*pool(o,vec2(1152,860),vec2(150,120)));
-  c+=c*vec3(.20,.13,.04)*LG*pool(o,vec2(1246,500),vec2(150,140));
+  c*=1.+vec3(.42,.24,.08)*(1.+.8*GN)*(FL-1.)*(pool(o,vec2(1150,1000),vec2(230,120))+.6*pool(o,vec2(1152,860),vec2(150,120)));
+  c+=c*vec3(.20,.13,.04)*(1.+1.2*GN)*LG*pool(o,vec2(1246,500),vec2(150,140)+90.*GN);
   // 桶の水
   float wt=smoothstep(1.,.8,length((o-vec2(1431,1311))/vec2(38,15)));
   c+=wt*vec3(.05,.06,.06)*sin(length((o-vec2(1424,1310))*vec2(1.,2.4))*.42-T*1.6)*.7;
   if(k.a<.996)c=mix(outside(o),c,k.a);
   float w=smoothstep(.46,.78,fbm(vec2(o.x*.0042-T*.05,o.y*.011)))*smoothstep(1500.,1660.,o.y+90.*pow(abs(o.x-1152.)/943.,2.)*4.)*k.a;
-  c=mix(c,vec3(.88,.875,.90),w*.34);
+  c=mix(c,mix(vec3(.88,.875,.90),vec3(.36,.46,.55),NT),w*mix(.34,.30,NT));
   gl_FragColor=vec4(c,1.);
 }`;
 const BVS=`attribute vec2 a;uniform vec2 R;uniform vec3 V;uniform float BR,HR,HD,EL,ER,F1,F2;varying vec2 t,o;
@@ -410,16 +426,16 @@ const BKV=FV('BR,EL,ER,HR,HD,CH,F1,F2',`
   if(a.y>1078.&&a.x<1413.)p=rot(p,vec2(1392,1078),F1*smoothstep(1080.,1100.,a.y));
   if(a.y>1096.&&a.x>1405.)p=rot(p,vec2(1440,1094),F2*smoothstep(1098.,1116.,a.y)*smoothstep(1402.,1412.,a.x));`);
 // 温室：虫眼鏡のワーディン。胸から下は下絵の側にいる
-const GWV=FV('BR,EL,ER,HR,HD,MR;uniform vec2 MV',`
-  float lo=smoothstep(1086.,1010.,a.y);
-  float hn=smoothstep(1250.,1228.,a.x)*smoothstep(938.,948.,a.y)*smoothstep(1072.,1052.,a.y);
-  float sl=smoothstep(1286.,1234.,a.x)*smoothstep(1000.,1016.,a.y)*smoothstep(1074.,1052.,a.y);hn=max(hn,sl*.999);
-  float hd=smoothstep(1006.,974.,a.y)*(1.-hn);
-  if(a.x<1328.&&a.y<866.)p=rot(p,vec2(1308,866),EL*smoothstep(0.,70.,866.-a.y));
-  if(a.x>=1328.&&a.y<892.)p=rot(p,vec2(1362,892),ER*smoothstep(0.,70.,892.-a.y));
-  p=mix(p,rot(p,vec2(1330,994),HR)+vec2(0,HD),hd);
-  p=mix(p,rot(a,vec2(1262,1056),MR)+MV,hn);
-  p.y-=BR*2.*lo;`);
+const GWV=FV('BR,EL,ER,HR,HD,MR,K1,K2;uniform vec2 MV',`
+  float lo=smoothstep(1112.,1040.,a.y);
+  float hn=max(smoothstep(1270.,1262.,a.x)*smoothstep(992.,999.,a.y),smoothstep(1302.,1274.,a.x)*smoothstep(1026.,1036.,a.y))*smoothstep(1104.,1090.,a.y);
+  float hd=smoothstep(1040.,1014.,a.y)*(1.-hn);
+  if(a.x<1344.&&a.y<934.)p=rot(p,vec2(1322,936),EL*smoothstep(0.,56.,934.-a.y));
+  if(a.x>=1344.&&a.y<944.)p=rot(p,vec2(1367,946),ER*smoothstep(0.,56.,944.-a.y));
+  p=mix(p,rot(p,vec2(1326,1028),HR)+vec2(0,HD),hd);
+  p=mix(p,rot(a,vec2(1292,1064),MR)+MV,hn);
+  p.y-=BR*1.6*lo;
+  if(a.y>1176.){if(a.x<1306.)p=rot(p,vec2(1292,1190),K1*smoothstep(1190.,1214.,a.y));else p=rot(p,vec2(1340,1206),K2*smoothstep(1200.,1226.,a.y));}`);
 // 診られている花：茎、中央の顔、左右の花、葉
 const GPV=FV('SW,NK,F1,F2,LF,RF',`
   float st=smoothstep(1046.,960.,a.y);
@@ -467,9 +483,9 @@ const CBV=FV('BR,HR,BT,HT,HP,SW,LN;uniform vec2 OF',`
   p=rot(p,vec2(1217,1128),SW*bm);
   p.y-=BT*8.*smoothstep(1252.,1234.,a.x)*(a.y<1106.?smoothstep(1228.,1221.,a.x):1.);
   p=rot(p,vec2(1285,1232),LN);p.y-=HP;p+=OF;`);
-const FIG=COMMON+LIT+`varying vec2 t,o;uniform sampler2D A;uniform vec4 RC,L1,L2;uniform float BL,AL,GN,OP,KG;
+const FIG=COMMON+LIT+`varying vec2 t,o;uniform sampler2D A;uniform vec4 RC,L1,L2;uniform float BL,AL,GN,OP,KG,NF;
 void ld(inout vec2 p,vec4 l){float u=(p.x-l.x)/l.y;if(abs(u)>1.)return;float st=l.z-6.,ln=l.z+l.w*BL*(1.-u*u*u*u);if(p.y>st&&p.y<ln)p.y=st+(p.y-st)*6./(ln-st);}
-void main(){vec2 p=t;if(BL>0.){ld(p,L1);ld(p,L2);}if(OP!=0.){vec2 e=(p-vec2(1135.5,950.5))/vec2(15.,14.);p.y-=(p.y-948.)*OP*smoothstep(1.,.35,length(e));}vec4 c=texture2D(A,(p-RC.xy)/RC.zw)*AL;if(KG*BL>0.){vec4 d=texture2D(A,(t-RC.xy)/RC.zw);c=mix(c,d,smoothstep(.22,.32,d.r-d.b));}gl_FragColor=vec4(grade(lit(c.rgb/max(c.a,.001),o),o)*(1.+GN)*c.a,c.a);}`;
+void main(){vec2 p=t;if(BL>0.){ld(p,L1);ld(p,L2);}if(OP!=0.){vec2 e=(p-vec2(1135.,954.5))/vec2(15.,14.);p.y-=(p.y-952.)*OP*smoothstep(1.,.35,length(e));}vec4 c=texture2D(A,(p-RC.xy)/RC.zw)*AL;if(KG*BL>0.){vec4 d=texture2D(A,(t-RC.xy)/RC.zw);c=mix(c,d,smoothstep(.22,.32,d.r-d.b));}if(NF>0.)c=mix(c,texture2D(A,(p-RC.xy)/RC.zw+vec2(0.,470./1284.)),NT);vec3 q=c.rgb/max(c.a,.001);if(NF<.5)q=lit(q,o);gl_FragColor=vec4(grade(q,o)*(1.+GN)*c.a,c.a);}`;
 // 転がる玉：模様だけを球の上で回す
 const BVX=`attribute vec2 a;uniform vec2 R,C;uniform vec3 V;uniform float RD;varying vec2 q,o;void main(){q=a*2.-1.;o=C+q*RD;vec2 s=(o-V.xy)*V.z/R*2.;gl_Position=vec4(s.x,-s.y,0,1);}`;
 const BALL=COMMON+LIT+`varying vec2 q,o;uniform sampler2D A;uniform vec2 UV;uniform vec3 AX;uniform float AN;
@@ -491,9 +507,10 @@ void main(){vec2 p=pos();
   if(GH>.5){
     float k=steam(p,vec2(1106,668),120.,8.,2.)*1.25+steam(p,vec2(886,1064),60.,8.,5.)*.8,q=steam(p,vec2(1028,78),430.,34.,3.)*1.05;
     vec4 c=vec4(vec3(1.,.985,.96)*k*.62,k*.62);c=c*(1.-q)+vec4(mix(vec3(.93,.92,.94),vec3(.50,.58,.70),NT)*q,q);
-    for(int i=0;i<9;i++){float f=float(i),u=fract(T*(.018+.004*f)+f*.37);   // 光の中の埃
+    for(int i=0;i<9;i++){float f=float(i),u=fract(T*(.018+.004*f)+f*.37);   // 昼は光の中の埃、夜は蛍
       vec2 e=vec2(560.+f*142.+sin(T*.31+f*2.)*46.,980.-u*420.+sin(T*.5+f)*12.);
-      float g=exp(-dot(p-e,p-e)/5.)*smoothstep(0.,.2,u)*smoothstep(1.,.7,u)*.55;c+=vec4(1.,.97,.85,1.)*g*(1.-c.a);}
+      float dd=dot(p-e,p-e),w=smoothstep(0.,.2,u)*smoothstep(1.,.7,u),g=exp(-dd/5.)*w*.55*(1.-NT);c+=vec4(1.,.97,.85,1.)*g*(1.-c.a);
+      float bk=pow(.5+.5*sin(T*(.9+.13*f)+f*2.4),3.)*w*NT;c.rgb+=(vec3(.95,1.,.55)*exp(-dd/9.)+vec3(.30,.38,.10)*exp(-dd/190.))*bk;}
     gl_FragColor=c;return;}
   float s=TEA<.5?0.:steam(p,S0.xy,82.,9.,1.)*S0.z+steam(p,vec2(1587,1037),76.,9.,5.)*.9+steam(p,vec2(1616,1021),54.,6.,9.)*.8;
   vec3 col=mix(vec3(1.,.97,.92),vec3(1.,.88,.76),N);
@@ -513,32 +530,32 @@ function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER
 const BUFS=[],bind=o=>{o.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,o.a,gl.STATIC_DRAW);return o},buf=a=>{const o=bind({a:new Float32Array(a),n:a.length/2});BUFS.push(o);return o};
 const full=buf([-1,-1,3,-1,-1,3]),quad=buf([0,0,1,0,0,1,0,1,1,0,1,1]),grid=(x0,y0,w,h)=>{const a=[],s=5;
   for(let y=y0;y<y0+h;y+=s)for(let x=x0;x<x0+w;x+=s)a.push(x,y,x+s,y,x,y+s,x,y+s,x+s,y,x+s,y+s);return buf(a)},
- mesh=grid(1330,690,260,430),deskM=grid(890,730,250,210),headM=grid(950,550,180,210),readM=grid(1050,1010,400,280),page=(()=>{const a=[],n=14;for(let i=0;i<n;i++){const x=i/n,X=(i+1)/n;a.push(x,0,X,0,x,1,x,1,X,0,X,1)}return buf(a)})(),bedM=grid(360,740,520,600),cwM=grid(890,890,270,470),cbM=grid(1195,975,165,265),shM=grid(1182,570,258,516),bwM=grid(1184,580,240,500),bkM=grid(1332,692,268,468),gwM=grid(1176,724,250,395),gpM=grid(1068,888,152,168),ghM=[[2,2,134,285,431,448,490,452],[139,2,167,421,626,292,700.8,298],[309,2,165,449,787,240,851.8,244],[477,2,95,383,1199,178,1247.8,183],[575,2,86,326,1387,280,1431,287],[664,2,211,368,1466,267,1574,274]].map(r=>({r,m:grid(r[4],r[5],r[2]-1,r[3]-1)}));
+ mesh=grid(1330,690,260,430),deskM=grid(890,730,250,210),headM=grid(950,550,180,210),readM=grid(1050,1010,400,280),page=(()=>{const a=[],n=14;for(let i=0;i<n;i++){const x=i/n,X=(i+1)/n;a.push(x,0,X,0,x,1,x,1,X,0,X,1)}return buf(a)})(),bedM=grid(360,740,520,600),cwM=grid(890,890,270,470),cbM=grid(1195,975,165,265),shM=grid(1182,570,258,516),bwM=grid(1184,580,240,500),bkM=grid(1332,692,268,468),gwM=grid(1222,836,195,440),gpM=grid(1064,888,152,170),ghM=[[2,2,136,289,431,447,490,452],[141,2,168,423,625,290,700.8,298],[312,2,165,451,787,238,851.8,244],[480,2,98,388,1197,176,1247.8,183],[581,2,86,328,1387,280,1431,287],[670,2,212,370,1466,265,1574,274]].map(r=>({r,m:grid(r[4],r[5],r[2]-1,r[3]-1)}));
 
 /* ---------- 絵の出し入れ ----------
    最初は「今の場面」と「昼か夜の片方」だけを読む。残りは部屋が開いてから裏で一枚ずつ取り寄せ、
    GPUに載せるのは使う時だけ。しばらく使わない絵は降ろす */
-const DIR='images/',U={day:0,wardin:1,patch:2,light:3,night:4,desk_b:5,bed:6,bits:7,croquet_t:8,croquet_k:9,croquet_b:10,croquet_w:11,desk_k:12,desk_f:13,desk_g:14,read_f:16,read_r:17,read_s:18,out_day:19,out_night:20,mask:21,shelf:22,browse:23,brk:24,toast:25,floor:26,gh:27,ghw:28,ghp:29,ghh:30};
-const SETS={day:['day','out_day'],night:['night','out_night'],breakfast:['brk','toast','floor'],shelf:['shelf','floor'],browse:['browse','floor'],tea:['wardin','patch'],desk:['desk_b','desk_k','desk_f','desk_g'],croquet:['croquet_t','croquet_k','croquet_b','croquet_w','bits'],read:['read_f','read_r','read_s'],bed:['bed','bits','croquet_b'],botany:['gh','ghw','ghp','ghh']};
+const DIR='images/',U={day:0,wardin:1,patch:2,light:3,night:4,desk_b:5,bed:6,bits:7,croquet_t:8,croquet_k:9,croquet_b:10,croquet_w:11,desk_k:12,desk_f:13,desk_g:14,read_f:16,read_r:17,read_s:18,out_day:19,out_night:20,mask:21,shelf:22,browse:23,brk:24,toast:25,floor:26,gh:27,ghw:28,ghl:29,ghh:30,ghn:31};
+const SETS={day:['day','out_day'],night:['night','out_night'],breakfast:['brk','toast','floor'],shelf:['shelf','floor'],browse:['browse','floor'],tea:['wardin','patch'],desk:['desk_b','desk_k','desk_f','desk_g'],croquet:['croquet_t','croquet_k','croquet_b','croquet_w','bits'],read:['read_f','read_r','read_s'],bed:['bed','bits','croquet_b'],botany:['ghw','ghh','ghl'],botday:['gh'],botnight:['ghn']};
 // 欠けても部屋は開けるもの：代わりの一色
-const PLAIN={out_day:[214,210,216,255],out_night:[30,44,72,255],mask:[255,255,255,255],light:[128,128,128,255]};
+const PLAIN={out_day:[214,210,216,255],out_night:[30,44,72,255],mask:[255,255,255,255],light:[128,128,128,255],ghl:[128,128,128,255]};
 const IMG={},UP={},SEEN={};let budget=0;
 const later=ms=>new Promise(r=>setTimeout(r,ms));
 function pull(f){   // 取り寄せる。失敗したら間を空けて3回まで
   if(IMG[f]&&IMG[f].st>=0)return IMG[f].p;
   const m=IMG[f]={st:0,i:null,at:0};
   m.p=(async()=>{for(let k=0;k<3;k++){if(k)await later(500*k*k);
-    try{m.i=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>0):0,later(400)]).then(()=>ok(i));i.onerror=no;i.src=DIR+f+(f==='mask'||f==='light'?'.png':'.webp')});m.st=1;return}catch(e){}}
+    try{m.i=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>0):0,later(400)]).then(()=>ok(i));i.onerror=no;i.src=DIR+f+(f==='mask'||f==='light'||f==='ghl'?'.png':'.webp')});m.st=1;return}catch(e){}}
     m.st=-1;m.at=performance.now()})();
   return m.p}
 function tex(f){if(UP[f])gl.deleteTexture(UP[f]);const t=UP[f]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+U[f]);gl.bindTexture(gl.TEXTURE_2D,t);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 function put(f){tex(f);const one=gl2&&f==='mask';   // 輪郭は一色ぶんで足りる
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!/^(mask|light)$/.test(f));gl.texImage2D(gl.TEXTURE_2D,0,one?gl.R8:gl.RGBA,one?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,IMG[f].i);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!/^(mask|light|ghl)$/.test(f));gl.texImage2D(gl.TEXTURE_2D,0,one?gl.R8:gl.RGBA,one?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,IMG[f].i);
   if(gl2){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}UP[f].on=true}
 function drop(f){tex(f);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(PLAIN[f]||[0,0,0,0]))}
-const lamp=w=>w==='read'||w==='bed'?'night':w==='breakfast'||w==='botany'||L.toDay?'day':L.isNight?'night':'day';
-const needs=w=>['mask','light',...SETS[lamp(w)],...SETS[w]];
+const lamp=w=>w==='read'||w==='bed'?'night':w==='breakfast'||L.toDay?'day':L.isNight?'night':'day';
+const needs=w=>['mask','light',...SETS[lamp(w)],...SETS[w],...(w==='botany'?SETS['bot'+lamp(w)]:[])];
 // 揃ったか。足りない絵は取り寄せ、載せるのは一コマに一枚まで
 function has(fs){let ok=true;for(const f of fs){if(UP[f]&&UP[f].on)continue;const m=IMG[f];
     if(m&&m.st<0&&PLAIN[f])continue;
@@ -548,8 +565,9 @@ const lost=fs=>fs.some(f=>IMG[f]&&IMG[f].st<0&&!PLAIN[f]);
 let tidyAt=0;
 function tidy(t){   // 場面は1分、昼夜は20秒使わなければ降ろす
   for(const k of[L.at,L.isNight?'night':'day',...(L.nt>0&&L.nt<1?['day','night']:[]),...(L.old?[L.old.at]:[]),...(L.next?[L.next,lamp(L.next)]:[])])SEEN[k]=t;
+  if(L.at==='botany'||L.old&&L.old.at==='botany'||L.next==='botany')SEEN[L.next==='botany'?'bot'+lamp('botany'):L.isNight?'botnight':'botday']=t;
   if(t<tidyAt||L.mv>=0||L.next)return;tidyAt=t+3;
-  const keep=new Set(['mask','light']);for(const k in SETS)if(k in SEEN&&t-SEEN[k]<(k==='day'||k==='night'?20:60))for(const f of SETS[k])keep.add(f);
+  const keep=new Set(['mask','light']);for(const k in SETS)if(k in SEEN&&t-SEEN[k]<(/day|night/.test(k)?20:60))for(const f of SETS[k])keep.add(f);
   for(const f in U)if(UP[f]&&UP[f].on&&!keep.has(f))drop(f)}
 
 /* ---------- 暮らしの動き ---------- */
@@ -577,7 +595,7 @@ function fade(t){
   return L.mv<0?0:1-ss(0,L.fd,t-L.mv)}
 // 棚に手を伸ばす姿と立ち読みは、同じ「Books」の中の二つの姿
 const home=w=>w==='browse'?'shelf':w;
-function place(w){const same=home(w)===home(L.at),nm=L.nextMove;if(!same)L.px=-1;if(w==='bed'){L.dark=true;L.isNight=true}else{L.dark=false;if(L.toDay)L.isNight=false;if(w==='read')L.isNight=true;if(w==='breakfast'||w==='botany')L.isNight=false}
+function place(w){const same=home(w)===home(L.at),nm=L.nextMove;if(!same)L.px=-1;if(w==='bed'){L.dark=true;L.isNight=true}else{L.dark=false;if(L.toDay)L.isNight=false;if(w==='read')L.isNight=true;if(w==='breakfast')L.isNight=false}
   L.pg=-1;L.nextPg=now+rnd(4,7);L.kick=0;L.nextKick=now+rnd(5,9);L.toDay=false;L.sleep=w==='bed'?1:0;L.cq=-1;L.nextCq=now+rnd(2.5,4);L.bq=-1;L.ba=0;L.flee=false;L.nextB=now+rnd(7,10);
   L.at=w;L.sip=-1;L.typing=true;L.typeT=now+rnd(5,9);L.nextSip=now+rnd(5,8);L.nextMove=same?nm:now+rnd(60,100);L.flip=now+(w==='browse'?rnd(18,28):rnd(8,12));L.bite=L.pgw=L.doze=-1;L.nextBite=now+rnd(3,5);L.nextDoze=now+rnd(15,22);L.lean=L.mu=-1;L.nextLean=now+rnd(3,4.5);L.nextMu=now+rnd(8,14);L.nextBlink=now+rnd(1,3);L.nextEar=now+rnd(1.5,4);labels()}
 let now=0,last=0;
@@ -586,11 +604,11 @@ function life(t,dt){
   const FO=fade(t);   // 場所の入れ替えは、その場面の計算より先に済ませる
   L.night+=((L.dark?1:0)-L.night)*Math.min(1,dt*1.6);
   L.sleep+=((L.dark?1:0)-L.sleep)*Math.min(1,dt*.55);
-  if(L.nt!==+L.isNight){const k=SETS[L.isNight?'night':'day'];if(has(k))L.nt+=((L.isNight?1:0)-L.nt)*Math.min(1,dt*1.7);else if(lost(k)){L.isNight=!L.isNight;labels()}}if(Math.abs(L.nt-L.isNight)<.003)L.nt=+L.isNight;
+  if(L.nt!==+L.isNight){const n=L.isNight?'night':'day',k=L.at==='botany'?[...SETS[n],...SETS['bot'+n]]:SETS[n];if(has(k))L.nt+=((L.isNight?1:0)-L.nt)*Math.min(1,dt*1.7);else if(lost(k)){L.isNight=!L.isNight;labels()}}if(Math.abs(L.nt-L.isNight)<.003)L.nt=+L.isNight;
   const awake=L.sleep<.4,desk=L.at==='desk',tea=L.at==='tea',crq=L.at==='croquet',bed=L.at==='bed',read=L.at==='read',brk=L.at==='breakfast',shf=L.at==='shelf',brw=L.at==='browse',bot=L.at==='botany';
   if(!calm){
     if(t>L.nextSip){if(awake&&tea)sip();else L.nextSip=t+8}
-    if(t>L.nextMove){if(awake&&L.sip<0&&!pt.size&&!(crq&&L.cq>=0)&&!bed){const r=L.isNight?['tea','desk','shelf','read','bed']:['shelf','tea','botany','croquet','desk'];move(r[(r.indexOf(home(L.at))+1)%r.length])}else L.nextMove=t+15}
+    if(t>L.nextMove){if(awake&&L.sip<0&&!pt.size&&!(crq&&L.cq>=0)&&!bed){const r=L.isNight?['tea','desk','botany','shelf','read','bed']:['shelf','tea','botany','croquet','desk'];move(r[(r.indexOf(home(L.at))+1)%r.length])}else L.nextMove=t+15}
     if(t>L.nextStar){if(L.nt>.9)L.star=t;L.nextStar=t+rnd(16,34)}
     if(t>L.nextBlink){L.blink=t;L.dbl=Math.random()<mood().dbl;L.nextBlink=t+rnd(...mood().bl)}
     if(t>L.nextEar){L[Math.random()<.5?'el':'er']=t;L.nextEar=t+(awake?rnd(...mood().er):rnd(7,14))}
@@ -710,8 +728,8 @@ function botany(t,dt,s,ears,live,awake,bl){
   if(back>.2){L.tx=-3.2;L.ty=3}   // 窓辺の目玉も見物する
   const k=Math.min(1,dt*15);L.gx+=(L.tx-L.gx)*k;L.gy+=(L.ty-L.gy)*k;
   Object.assign(s,ears,{BL:bl,HR:(-.050*stare+.045*flinch+.013*Math.sin(t*.45)+.007*Math.sin(t*1.1))*live-.05*L.sleep,HD:2.5*stare-2.5*flinch,
-    MR:(-.05*stare+.03*Math.sin(t*.8)*(1-.7*stare)+.05*flinch)*live,MV:[(-6*stare+1.4*Math.sin(t*.55)+5*flinch)*live,(-1.5*stare+1.6*Math.sin(t*.9+1)*(1-.6*stare))*live],
-    EG:[L.gx,L.gy],EB:eb<0?0:Math.sin(eb*Math.PI),OB:ob<0?0:Math.sin(ob*Math.PI),LG:live*(.35*Math.sin(t*1.9)*Math.sin(t*.7)+.2*Math.sin(t*5.3)*Math.sin(t*1.3)),
+    MR:(-.05*stare+.03*Math.sin(t*.8)*(1-.7*stare)+.05*flinch)*live,MV:[(-4.5*stare+1.1*Math.sin(t*.55)+5*flinch)*live,(-1.5*stare+1.6*Math.sin(t*.9+1)*(1-.6*stare))*live],
+    EG:[L.gx,L.gy],EB:eb<0?0:Math.sin(eb*Math.PI),OB:ob<0?0:Math.sin(ob*Math.PI),K1:(.05*Math.sin(t*1.15)*(1-.8*stare)-.10*flinch)*live,K2:(.055*Math.sin(t*1.15+1.7)*(1-.8*stare)-.08*flinch)*live,LG:live*(.35*Math.sin(t*1.9)*Math.sin(t*.7)+.2*Math.sin(t*5.3)*Math.sin(t*1.3)),
     MU:m<0?0:Math.max(0,Math.sin(m*Math.PI*9)*(.6+.4*Math.sin(m*23)))*ss(0,.1,m)*(1-ss(.85,1,m))});
   s.pl={SW:(.020*Math.sin(t*.95)+.075*back+.03*flinch)*live,NK:(.045*Math.sin(t*.7+1)*(1-back)+.17*back)*live,F1:(.05*Math.sin(t*1.15)-.05*back)*live,F2:(.05*Math.sin(t*1.05+2)+.05*back)*live,LF:.04*Math.sin(t*1.1)*live,RF:.04*Math.sin(t*1.1+2)*live,
     OP:.42*back+(pb<0?0:-.9*Math.sin(pb*Math.PI))};
@@ -784,7 +802,7 @@ function zoom(k,x,y){quick=performance.now()+300;const s=cam.s;cam.s*=k;lim();co
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[e.key];if(k){cam.x+=k[0];cam.y+=k[1];lim();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.2,W/2,H/2);else if(e.key==='-')zoom(.83,W/2,H/2)});
 function tap(x,y){const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
-  const yes=()=>{if(L.sleep<.6)L[x<({botany:1330,breakfast:1500,tea:1470,shelf:1290,browse:1290,croquet:1040,read:1255}[L.at]||0)?'el':'er']=now};
+  const yes=()=>{if(L.sleep<.6)L[x<({botany:1344,breakfast:1500,tea:1470,shelf:1290,browse:1290,croquet:1040,read:1255}[L.at]||0)?'el':'er']=now};
   if(L.at==='read'){
     if(i(1175,1015,1345,1095)){L.el=now;L.er=now+.08;return}
     if(i(1185,1095,1345,1205)){L.sleep>.6?L.peek=now:(L.blink=now,L.nose=now);return}
@@ -800,9 +818,9 @@ function tap(x,y){const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
     if(i(1200,812,1372,1065))return}
   if(L.at==='botany'){   // 温室には、部屋の家具への近道はない
     const swing=(k,d)=>{L.sg[k]=now;L.sd[k]=d};
-    if(i(1290,740,1410,870)){ear();return}
-    if(i(1236,870,1412,1000)){face();return}
-    if(i(1185,945,1255,1070)||i(1066,890,1200,1130)){yes();L.pb=now;if(up_&&L.lean<0){L.lean=now;L.nextLean=now+16}return}
+    if(i(1285,835,1410,935)){ear();return}
+    if(i(1268,935,1410,1030)){face();return}
+    if(i(1222,990,1268,1095)||i(1060,890,1200,1140)){yes();L.pb=now;if(up_&&L.lean<0){L.lean=now;L.nextLean=now+16}return}
     if(i(1376,664,1430,724)){L.eb=now;L.tx=-3.4;L.ty=2.6;L.nextGz=now+3;return}
     if(i(1452,680,1504,736)){L.ob=now;return}
     if(i(690,820,800,960)){L.bear=now;return}
@@ -831,16 +849,16 @@ function tap(x,y){const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
   else if(i(1310,330,1640,790)&&home(L.at)!=='shelf')move('shelf');else if(i(700,660,1160,1010))move('desk');else if(i(1340,790,1640,1140))move('tea');else if(i(370,770,1000,1330))move('bed');else if(i(850,1040,1560,1420))move('croquet')}
 function dim(v){L.dark=v;L.nextPeek=now+15;if(!v)L.nextSip=now+6;labels()}
 for(const b of go)b.onclick=()=>{move(b.dataset.to);labels()};
-$('sky').onclick=()=>{if(L.isNight&&(L.at==='bed'||L.at==='read')){L.toDay=true;move('breakfast')}else if(!L.isNight&&(L.at==='breakfast'||L.at==='botany')){L.isNight=true;move('tea')}else{L.isNight=!L.isNight;if(!L.isNight)L.dark=false}labels()};
+$('sky').onclick=()=>{if(L.isNight&&(L.at==='bed'||L.at==='read')){L.toDay=true;move('breakfast')}else if(!L.isNight&&L.at==='breakfast'){L.isNight=true;move('tea')}else{L.isNight=!L.isNight;if(!L.isNight)L.dark=false}labels()};
 $('view').onclick=look;
 
 /* ---------- 描く ---------- */
 let P,SNAP;
 function use(g,b,s){gl.useProgram(g.p);const u=g.u;gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  if(u.T)gl.uniform1f(u.T,calm?0:now%3600);if(u.N)gl.uniform1f(u.N,DAY?0:L.night);if(u.NT)gl.uniform1f(u.NT,DAY?0:L.nt);if(u.CG)gl.uniform1f(u.CG,CGV);if(u.FL)gl.uniform1f(u.FL,FL);if(u.LM)gl.uniform1i(u.LM,3);if(u.R)gl.uniform2f(u.R,W,H);if(u.V)gl.uniform3f(u.V,cam.x,cam.y,cam.s);
+  if(u.T)gl.uniform1f(u.T,calm?0:now%3600);if(u.N)gl.uniform1f(u.N,DAY?0:L.night);if(u.NT)gl.uniform1f(u.NT,DAY?GNT:L.nt);if(u.CG)gl.uniform1f(u.CG,CGV);if(u.FL)gl.uniform1f(u.FL,FL);if(u.LM)gl.uniform1i(u.LM,DAY?29:3);if(u.R)gl.uniform2f(u.R,W,H);if(u.V)gl.uniform3f(u.V,cam.x,cam.y,cam.s);
   for(const k in s)if(u[k]&&typeof s[k]==='number')gl.uniform1f(u[k],s[k])}
 const draw=b=>gl.drawArrays(gl.TRIANGLES,0,b.n);
-let FL=1,CGV=0,DAY=false,dead=false,drawn=-1e3,quick=0;
+let FL=1,CGV=0,DAY=false,GNT=0,dead=false,drawn=-1e3,quick=0;
 function frame(ms){
   requestAnimationFrame(frame);if(dead||ms-drawn<30&&!pt.size&&!to.go&&ms>quick)return;drawn=ms;size();if(!W)return;budget=1;
   const t=ms/1000,dt=Math.min(.06,Math.max(0,t-last));last=t;now+=dt;
@@ -857,13 +875,13 @@ function frame(ms){
 }
 function paint(at,s){
   CGV=at==='read'?1:0;
-  const gh=at==='botany',hs=gh?P.green:P.room;
-  gl.disable(gl.BLEND);use(hs,full,{...s,DP:D,SB:wide(),AY:lay()});for(const[k,v]of[['A',gh?27:0],['A2',4],['BD',19],['BN',20],['MK',21]])if(hs.u[k])gl.uniform1i(hs.u[k],v);if(gh)gl.uniform2f(hs.u.EG,...s.EG);draw(full);DAY=gh;
+  const gh=at==='botany',hs=gh?P.green:P.room,on=f=>UP[f]&&UP[f].on;GNT=on('gh')&&on('ghn')?L.nt:on('ghn')?1:0;   // 片方しか手元にない間は、ある方で
+  gl.disable(gl.BLEND);use(hs,full,{...s,GN:GNT,DP:D,SB:wide(),AY:lay()});for(const[k,v]of[['A',gh?27:0],['A2',4],['BD',19],['BN',20],['MK',21]])if(hs.u[k])gl.uniform1i(hs.u[k],gh&&k==='A2'?31:v);if(gh)gl.uniform2f(hs.u.EG,...s.EG);draw(full);DAY=gh;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const tea=at==='tea';let cup=[0,0];
   let NBV=0;const spr=(tx,sz,Q,M,O,a)=>{use(P.spr,quad,{AL:a,NB:NBV});const u=P.spr.u;gl.uniform1i(u.A,tx);gl.uniform2f(u.AS,...sz);gl.uniform4f(u.Q,...Q);gl.uniform4f(u.M,...M);gl.uniform2f(u.O,...O);draw(quad)};
   const PS=[670,480],WS=[720,860],BS=[860,600];
-  const fig=(p,m,tx,rc,u)=>{use(p,m,{BL:0,NB:0,GN:0,OP:0,KG:0,...s,AL:1,...u});if(p.u.MV)gl.uniform2f(p.u.MV,...s.MV);if(p.u.HK)gl.uniform2f(p.u.HK,...u.HK);if(p.u.OF)gl.uniform2f(p.u.OF,...(u.OF||[0,0]));gl.uniform1i(p.u.A,tx);gl.uniform4f(p.u.RC,...rc);if(p.u.L1)gl.uniform4f(p.u.L1,...(u.L1||[1042,11,1072.5,12]));if(p.u.L2)gl.uniform4f(p.u.L2,...(u.L2||[1085.5,6,1067,13]));draw(m)};
+  const fig=(p,m,tx,rc,u)=>{use(p,m,{BL:0,NB:0,GN:0,OP:0,KG:0,NF:0,...s,AL:1,...u});if(p.u.MV)gl.uniform2f(p.u.MV,...s.MV);if(p.u.HK)gl.uniform2f(p.u.HK,...u.HK);if(p.u.OF)gl.uniform2f(p.u.OF,...(u.OF||[0,0]));gl.uniform1i(p.u.A,tx);gl.uniform4f(p.u.RC,...rc);if(p.u.L1)gl.uniform4f(p.u.L1,...(u.L1||[1042,11,1072.5,12]));if(p.u.L2)gl.uniform4f(p.u.L2,...(u.L2||[1085.5,6,1067,13]));draw(m)};
   const turn=(tx,sz,src,at,w,h,pv,a,mv=[0,0])=>{const c=Math.cos(a),n=Math.sin(a),dx=at[0]-pv[0],dy=at[1]-pv[1];spr(tx,sz,src,[w*c,w*n,-h*n,h*c],[pv[0]+dx*c-dy*n+mv[0],pv[1]+dx*n+dy*c+mv[1]],1)};
   if(at==='bed'){
     NBV=1;fig(P.bed,bedM,6,[360,740,520,600],{BL:0});
@@ -898,9 +916,9 @@ function paint(at,s){
     if(sh)fig(P.shf,shM,22,[1182,570,258,516],{L1:[1318,11,745,11],L2:[0,1,0,0]});
     else fig(P.brw,bwM,23,[1184,580,240,500],{L1:[1289,11,763.5,8],L2:[1342,8.5,757,7]});
   }else if(gh){
-    ghM.forEach((h,k)=>{const r=h.r;fig(P.ghh,h.m,30,[r[4]-r[0],r[5]-r[1],900,470],{...s.hg[k],HK:[r[6],r[7]],BL:0})});
-    fig(P.ghp,gpM,29,[1068,888,152,168],{...s.pl,BL:0});
-    fig(P.ghw,gwM,28,[1176,724,248,396],{KG:1,L1:[1263,5,931,12],L2:[1328,16,941,12]});
+    ghM.forEach((h,k)=>{const r=h.r;fig(P.ghh,h.m,30,[r[4]-r[0],r[5]-r[1],900,1284],{...s.hg[k],HK:[r[6],r[7]],BL:0,NF:1})});
+    fig(P.ghp,gpM,30,[1063,417,450,642],{...s.pl,BL:0});
+    fig(P.ghw,gwM,28,[1222,836,194,440],{KG:1,L1:[1288.5,5,978,9],L2:[1334,17,988.5,8.5]});
   }else if(at==='breakfast'){
     spr(26,[480,570],[0,285,380,280],[380,0,0,280],[1320,925],1);
     fig(P.brk,bkM,24,[1332,692,268,468],{L1:[1447,9,858,8],L2:[1502,12,864.5,8]});
@@ -947,7 +965,7 @@ const boot=async d=>{try{
   for(const f of needs(L.at))if(IMG[f].st>0&&!(UP[f]&&UP[f].on))put(f);
   L.nt=+L.isNight;L.night=+L.dark;L.sleep=+L.dark;labels();$('wait').remove();requestAnimationFrame(frame);
   if(navigator.connection&&navigator.connection.saveData)return;
-  await later(1500);for(const k of['tea','breakfast','shelf','browse','desk','croquet','read','bed','botany',L.isNight?'day':'night'])for(const f of SETS[k])await pull(f);
+  await later(1500);for(const k of['tea','breakfast','shelf','browse','desk','croquet','read','bed','botany',L.isNight?'botnight':'botday',L.isNight?'day':'night',L.isNight?'botday':'botnight'])for(const f of SETS[k])await pull(f);
 }catch(e){console.error(e);const w=$('wait');if(w){w.textContent='The room didn’t load. Tap to try again.';w.style.cssText='pointer-events:auto;cursor:pointer';w.onclick=()=>location.reload()}}};
 const hot=window.claude?.hot;hot?.snapshot(keepsake);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
