@@ -536,6 +536,8 @@ const full=buf([-1,-1,3,-1,-1,3]),quad=buf([0,0,1,0,0,1,0,1,1,0,1,1]),grid=(x0,y
    最初は「今の場面」と「昼か夜の片方」だけを読む。残りは部屋が開いてから裏で一枚ずつ取り寄せ、
    GPUに載せるのは使う時だけ。しばらく使わない絵は降ろす */
 const DIR='images/',U={day:0,wardin:1,patch:2,light:3,night:4,desk_b:5,bed:6,bits:7,croquet_t:8,croquet_k:9,croquet_b:10,croquet_w:11,desk_k:12,desk_f:13,desk_g:14,read_f:16,read_r:17,read_s:18,out_day:19,out_night:20,mask:21,shelf:22,browse:23,brk:24,toast:25,floor:26,gh:27,ghw:28,ghl:29,ghh:30,ghn:31};
+// 絵を差し替えたら、ここの印も中身に合わせて変える。古い絵が端末に残っていても、新しい方を取りに行く
+const VER={gh:'85d360fa',ghn:'8069aa07',ghw:'81b28653',ghh:'4301590a',ghl:'69764abf'};
 const SETS={day:['day','out_day'],night:['night','out_night'],breakfast:['brk','toast','floor'],shelf:['shelf','floor'],browse:['browse','floor'],tea:['wardin','patch'],desk:['desk_b','desk_k','desk_f','desk_g'],croquet:['croquet_t','croquet_k','croquet_b','croquet_w','bits'],read:['read_f','read_r','read_s'],bed:['bed','bits','croquet_b'],botany:['ghw','ghh','ghl'],botday:['gh'],botnight:['ghn']};
 // 欠けても部屋は開けるもの：代わりの一色
 const PLAIN={out_day:[214,210,216,255],out_night:[30,44,72,255],mask:[255,255,255,255],light:[128,128,128,255],ghl:[128,128,128,255]};
@@ -545,7 +547,7 @@ function pull(f){   // 取り寄せる。失敗したら間を空けて3回ま�
   if(IMG[f]&&IMG[f].st>=0)return IMG[f].p;
   const m=IMG[f]={st:0,i:null,at:0};
   m.p=(async()=>{for(let k=0;k<3;k++){if(k)await later(500*k*k);
-    try{m.i=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>0):0,later(400)]).then(()=>ok(i));i.onerror=no;i.src=DIR+f+(f==='mask'||f==='light'||f==='ghl'?'.png':'.webp')});m.st=1;return}catch(e){}}
+    try{m.i=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>0):0,later(400)]).then(()=>ok(i));i.onerror=no;i.src=DIR+f+(f==='mask'||f==='light'||f==='ghl'?'.png':'.webp')+(VER[f]?'?v='+VER[f]:'')});m.st=1;return}catch(e){}}
     m.st=-1;m.at=performance.now()})();
   return m.p}
 function tex(f){if(UP[f])gl.deleteTexture(UP[f]);const t=UP[f]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+U[f]);gl.bindTexture(gl.TEXTURE_2D,t);
